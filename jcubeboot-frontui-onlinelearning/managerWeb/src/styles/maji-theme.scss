@@ -1,0 +1,19 @@
+// Colours shared by the original teaching and administration views.
+#app .main-container { background-color: #f6f9fd; }
+#app .sidebar-container .scroll-container.first-scroll-container { background: #2467bd; }
+#app .sidebar-container .firstMenu .el-menu-item:hover,
+#app .sidebar-container .firstMenu .el-menu-item:focus,
+#app .sidebar-container .firstMenu .el-menu-item.is-active {
+  background-color: #edf5ff;
+  color: #204f8b !important;
+}
+#app .sidebar-container .firstMenu .el-menu-item.is-active span { color: #204f8b; }
+#app .el-button--primary:not(.is-plain):not(.is-disabled) {
+  background-color: #2467bd;
+  border-color: #2467bd;
+  &:hover, &:focus { background-color: #205aa6; border-color: #205aa6; }
+}
+#app .el-table thead th { background-color: #edf5ff; color: #294761; }
+#app .el-tabs__active-bar { background-color: #2467bd; }
+#app .el-tabs__item.is-active, #app .el-tabs__item:hover { color: #2467bd; }
+#app .el-input__inner:focus, #app .el-textarea__inner:focus { border-color: #2467bd; }

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+    <link rel="stylesheet" href="/static/design/membercard/card.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <mt-popup v-model="popup" popup-transition="popup-fade">
+        <div class="member-popout">
+            <div class="popout-header">
+                <div class="clearfix">
+                    <div class="title">
+                        <span class="shop-logo"></span>开心店家
+                    </div>
+                    <button class="close js-close" v-on:click="close()">×</button>
+                </div>
+                <div class="clearfix card-region-popout">
+                    <div class="card-name">至尊金卡</div>
+                    <div class="card-discount">8.8折</div>
+                </div>
+            </div>
+            <div class="popout-main">
+                <div class="qrcode">
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQ8AAAEPAQMAAABm4dN9AAAABlBMVEUAAAD///+l2Z/dAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABYElEQVRoge3YO5KDMAwGYGVSpMwRchQfzXs0jsIRKFNk1vFDEiLgMAGzm+JXZTwfFBaWDBTW4pdAQL6UDCTh4kx3DnR96NQV5C/JQDVS8vWwxJU5kAakS0vNRIdE5yrxAeQ48jYBkjuQIwhXI5AvJGMhS/N5WK91IJ8RCV31TX0a5DhiYphe5gDZRWICbvfcnGNINeKhn5FLADmE2NfehN0B8UL2i+9POX03LWQgm0naGXe76L6nhSbMJKYxDpmUggXSjIyhByJDfOA0xltHovsIZDNZKEFzUj4hJI18lupAmhIi2SQ0aRMmuJULSedakH3k5RhqtoGpUq8kZ3TaSUBakxSzzzlJpxIfQHYTXnXHpyMT8z9KSlx5NkhDwu2gkNKal0kqZPmBIM0JN+FLhZRbldQyDbKJ8GvPMUmAFDLdGeNXNsheIuFkeAo/ZbBE8gGqz6R+lgJpSlYCBOQfyBOq5zQTE98HBAAAAABJRU5ErkJggg==">
+                </div>
+                <div class="barcode">
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQwAAABGCAIAAAC2Wj16AAAA50lEQVR42u3TQQqEMBBFwY73v3NcCNIg+SQLd1WrIYYebXijmjlnVY0x3t+P5+R7Mz/t59+TfLNP7ier89P/2pm5eprfNr/D6X7yTvb3sP+9f+whT1jdyRP2N5knrHbV71wFRCIBkYBIQCQgEhAJiAREAiIBRAIiAZGASEAkIBIQCYgEEAmIBEQCIgGRgEhAJCASQCQgEhAJiAREAiIBkYBIQCSASEAkIBIQCYgERAIiAZEAIgGRgEhAJCASEAmIBEQCiAREAiIBkYBIQCQgEhAJiAQQCYgERAIiAZGASEAkIBJAJHDiBqKYbIwxGOHjAAAAAElFTkSuQmCC">
+                    <div class="code">2310 5167 9087 3967 40</div>
+                </div>
+                <div class="term-popout">有效期 2018-05-05至2018-06-03</div>
+            </div>
+            <div class="tip">可截图保存至相册</div>
+        </div>
+    </mt-popup>
+    <div class="card-region" v-on:click="change()">
+        <div class="card-header">
+            <div class="shop-name">
+                <span class="shop-logo"></span>开心店家
+                <div class="qr-code"></div>
+            </div>
+        </div>
+        <p class="member-type">至尊金卡</p>
+        <div class="card-content">
+            <p class="expiry-date">有效期：<span>2018-05-05</span>至<span>2018-06-03</span></p>
+            <p class="card-state">使用中</p>
+        </div>
+    </div>
+    <div class="user-area" :model="inform">
+        <div class="logo"></div>
+        <h3>{{inform.name}}</h3>
+        <h4>{{inform.num}}</h4>
+    </div>
+    <div class="block">
+        <div class="membership-header">
+            <span class="icon"></span>会员权益
+        </div>
+        <div class="membership" v-on:click="display()">
+            <ul class="arrow-right" :class="down">
+                <li class="membership-item">
+                    <p class="item-name free-shipping">包邮</p>
+                </li>
+                <li class="membership-item">
+                    <p class="item-name discount">8.8折</p>
+                </li>
+                <li class="membership-item">
+                    <p class="item-name score">积分</p>
+                </li>
+            </ul>
+            <div v-if="isdisplay" class="block-sub-desc">享受会员包邮<br>会员折扣8.8折<br>随卡获赠积分：500分</div>
+        </div>
+    </div>
+    <div class="block">
+        <div class="membership-header" v-on:click="display2()">
+            <span class="icon icon-description down"></span>使用须知
+            <div v-if="isdisplay2" class="block-sub-desc">活动商品不能使用</div>
+        </div>
+
+    </div>
+    <div class="block">
+        <div class="membership-header2" v-on:click="change()">
+            <span class="icon icon-cert" ></span>出示会员凭证
+        </div>
+    </div>
+    <div class="block">
+        <div class="membership-header2">
+            <span class="icon icon-homepage"></span>店铺主页
+        </div>
+    </div>
+    <div class="delete">
+        <a href="#">删除会员卡</a>
+    </div>
+    <div class="ft-links">
+        <a href="#">店铺主页</a>
+        <a href="#">会员中心</a>
+        <a href="#">店铺信息</a>
+    </div>
+</div>
+    <script src="/static/design/membercard/card.js"></script>
+</body>
+</html>

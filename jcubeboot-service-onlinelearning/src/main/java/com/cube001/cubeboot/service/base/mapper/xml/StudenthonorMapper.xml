@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.base.mapper.StudenthonorMapper">
+   <!-- 功能：分页、模糊查询获取学生奖惩列表 -->
+    <!--select,h.master_url,h.abstract,h.reward_punish_category_id a,h.school_year as schoolYear,-->
+
+    <resultMap id="studenthonorMap" type="com.cube001.cubeboot.base.entity.Studenthonor">
+        <id column="id" property="id" />
+        <result column="student_id" property="studentId"></result>
+        <result column="master_url" property="masterUrl"></result>
+        <result column="abstract" property="abstracts"></result>
+        <result column="reward_punish_category_id" property="rewardPunishCategoryId"></result>
+        <result column="school_year" property="schoolYear"></result>
+        <association  property="student" javaType="com.cube001.cubeboot.base.entity.Student">
+            <result column="s_name" property="name"></result>
+            <result column="s_code" property="code"></result>
+            <result column="s_grade_id" property="gradeId"></result>
+            <association property="grade" javaType="com.cube001.cubeboot.base.entity.Grade">
+            </association>
+        </association >
+        <association property="rewardPunishCategory" javaType="com.cube001.cubeboot.base.entity.RewardPunishCategory">
+            <result column="rpc_name" property="name"></result>
+            <result column="rpc_type" property="type"></result>
+            <result column="rpc_level" property="level"></result>
+            <result column="rpc_logo" property="logo"></result>
+        </association>
+    </resultMap>
+    <select id="getStuRewardPunishList" resultMap="studenthonorMap">
+        select h.id,h.student_id,h.master_url,h.abstract,h.reward_punish_category_id,h.school_year,
+        s.code as s_code,s.name as s_name,s.grade_id as s_grade_id,
+        rpc.name as rpc_name,rpc.type as rpc_type,rpc.level as rpc_level,rpc.logo as rpc_logo
+        from t_base_studenthonor h
+        left join t_base_student s on s.id = h.student_id
+        left join t_base_reward_punish_category rpc on rpc.id = h.reward_punish_category_id
+        left join t_base_grade g on g.id = s.grade_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <!-- 获取需要修改的单条数据 -->
+    <resultMap id="StuRewardPunishMap" type="com.cube001.cubeboot.base.entity.Studenthonor">
+        <id column="id" property="id" />
+        <result column="student_id" property="studentId"></result>
+        <result column="master_url" property="masterUrl"></result>
+        <result column="abstract" property="abstracts"></result>
+        <result column="reward_punish_category_id" property="rewardPunishCategoryId"></result>
+        <result column="school_year" property="schoolYear"></result>
+        <association  property="student" javaType="com.cube001.cubeboot.base.entity.Student">
+            <result column="s_name" property="name"></result>
+            <result column="s_code" property="code"></result>
+            <result column="s_img_url" property="imgUrl"></result>
+        </association >
+    </resultMap>
+    <select id="getStuRewardPunish" resultMap="StuRewardPunishMap">
+        select h.id,h.student_id,h.master_url,h.abstract,h.reward_punish_category_id,h.school_year,
+        s.code as s_code,s.name as s_name,s.img_url as s_img_url
+        from t_base_studenthonor h
+        left join t_base_student s on s.id = h.student_id
+        where h.id = #{id} and h.is_deleted = 0
+    </select>
+</mapper>

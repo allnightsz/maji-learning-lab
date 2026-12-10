@@ -1,0 +1,122 @@
+--- a/src/components/WebIde/index.vue
++++ b/src/components/WebIde/index.vue
+@@ -14,6 +14,7 @@
+       type: String,
+       default: null
+     },
++    starter: { type: String, default: null },
+     codeId: {// 代码编号
+       type: String,
+       default: null
+@@ -59,6 +60,7 @@
+       if (this.redirectUrl != null) {
+         this.webIdeUrl += '&redirectUrl=' + this.redirectUrl
+       }
++      if (this.starter) this.webIdeUrl += '&starter=' + encodeURIComponent(this.starter)
+       this.webIdeUrl += '#/' + this.type
+       // 开始试验模式
+       if (this.startType != null) {
+--- a/src/views/tools/codeEditor/index.vue
++++ b/src/views/tools/codeEditor/index.vue
+@@ -1,6 +1,6 @@
+ <template>
+     <div class="codeEditor">
+-      <web-ide type="training" redirectUrl="/mycourse/course/trainingPath"></web-ide>
++      <web-ide type="training" starter="parcel" redirectUrl="/mycourse/course/trainingPath"></web-ide>
+     </div>
+ </template>
+ 
+--- a/src/views/community/index.vue
++++ b/src/views/community/index.vue
+@@ -25,7 +25,7 @@
+             <el-col :span="1"><ul style="color:#999999;padding-top:24px;text-align:center;"><li class="number">{{r.clickNumber}}</li><li class="tit">查看</li></ul></el-col>
+           </el-row>
+           </div>
+-          <page :page="form2.page" @changed="getreport"></page>
++          <page :page="form2.page" @changed="getReport"></page>
+         </div>
+ 
+         <div v-else-if="!flag && tableData.length > 0 ">
+@@ -133,7 +133,9 @@
+         debugger
+         const data = e.data.data
+         vm.tableData = e.data.data.records
+-        vm.list = vm.tableData.slice(0, 5)
++        if (vm.form.page.current === 1 && !vm.form.form.plate) {
++          vm.list = vm.tableData.slice(0, 5)
++        }
+         vm.form.page.total = data.total
+         vm.loading = false
+       })
+@@ -146,7 +148,6 @@
+       getreport(params).then(e => {
+         const data = e.data.data
+         vm.report = data.records
+-        vm.list = vm.report.slice(0, 5)
+         vm.form2.page.total = data.total
+         vm.loading = false
+       }).catch(() => {
+@@ -175,6 +176,7 @@
+     tabClick(e) {
+       if (e.label === '实验报告') {
+         this.flag = true
++        this.form2.page.current = 1
+         this.getReport()
+       } else if (e.label === '全部') {
+         this.flag = false
+@@ -189,6 +191,7 @@
+         this.flag = false
+         for (var i = 0; i < this.labels.length; i++) {
+           if (e.label === this.labels[i].name) {
++            this.form.page.current = 1
+             Vue.set(this.form.form, 'plate', this.labels[i].id)
+           }
+         }
+--- a/src/views/commend/index.vue
++++ b/src/views/commend/index.vue
+@@ -3,7 +3,7 @@
+     <!-- 头部 -->
+     <div class="header">
+       <div style="margin: 0 auto;width:40%;">
+-        <el-input placeholder="输入关键字搜索作品" round size="large" v-model.trim="input4">
++        <el-input placeholder="输入关键字搜索作品" round size="large" v-model.trim="input4" @keyup.enter.native="onSearch">
+           <template slot="append">
+             <img :src="require('@/assets/student/Worksdisplay_search.png')" @click="onSearch()">
+           </template>
+@@ -52,7 +52,7 @@
+                 <div class="course-img">
+                   <iframe
+                     class="imgs"
+-                    :src="'/fstatic/codeeditor/index.html?appid='+appid+'#/show?cid='+c.codeId"
++                    :src="'/fstatic/codeEditor/index.html?appid='+appid+'#/show?cid='+c.codeId"
+                     allowfullscreen="allowfullscreen"
+                     frameborder="0"
+                     scrolling="no">
+@@ -95,9 +95,9 @@
+       style="margin-top: -10vh;"
+       width="100%"
+       height="100%">
+-      <iframe
++      <iframe v-if="visible && currentCodeId"
+         class="img2"
+-        :src="'/fstatic/codeeditor/index.html?appid='+appid+'#/show?cid='+currentCodeId"
++        :src="'/fstatic/codeEditor/index.html?appid='+appid+'#/show?cid='+currentCodeId"
+         allowfullscreen="allowfullscreen"
+         frameborder="0"
+         scrolling="no"
+@@ -165,6 +165,7 @@
+     getList() {
+       this.loading = true
+       this.searParams.page = this.form.page
++      this.searParams.orderBy = 'a.creation_time desc'
+       recommendWorkPage(this.searParams).then(e => {
+         this.details = e.data.data.records
+         this.form.page.total = e.data.data.total
+@@ -176,6 +177,7 @@
+     },
+     // 搜索
+     onSearch() {
++      this.form.page.current = 1
+       if (this.input4 !== '') {
+         this.searParams.form = {
+           title: this.input4

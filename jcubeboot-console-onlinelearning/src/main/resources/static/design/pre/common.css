@@ -1,0 +1,9 @@
+.clearfix:after{content:".";display:block;height:0;clear:both;visibility:hidden}
+.clearfix{*+height:1%}
+.bt-icon{font-size:20px;margin-bottom:3px}
+body{margin:0}
+.phone-container{display:flex;flex-flow:column nowrap;height:100%}
+.phone-head{position:fixed;top:0;width:100%;z-index:10000}
+.phone-body{overflow:hidden;flex-grow:1}
+.phone-footer{position:fixed;bottom:0;width:100%;z-index:10000}
+body::-webkit-scrollbar,div::-webkit-scrollbar,p::-webkit-scrollbar,textarea::-webkit-scrollbar,section::-webkit-scrollbar,ul::-webkit-scrollbar,iframe::-webkit-scrollbar{width:0;height:0}

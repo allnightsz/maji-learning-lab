@@ -1,0 +1,254 @@
+#app{
+    font-size: 14px;
+}
+html, body {
+    width: 100%;
+    font-size: 14px;
+    color: #444;
+    background-repeat: repeat;
+    overflow-x: hidden;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-attachment: fixed;
+}
+html {
+    font-family: Arial, 微软雅黑, "Microsoft Yahei";
+    font-size: 14px;
+    text-size-adjust: 100%;
+}
+.page {
+    min-height: 495px;
+}
+.page {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+.zShow {
+    display: block!important;
+}
+div {
+    display: block;
+}
+.ele-container {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    clear: both;
+}
+.ele-container > .element {
+    position: relative;
+    background-color: rgb(243, 243, 243);
+    margin-top: 0px;
+    opacity: 1;
+    color: rgb(102, 102, 102);
+    font-size: 13px; height: auto;
+}
+.page .scroll-ele, .modal {
+    overflow-scrolling: touch;
+    -webkit-overflow-scrolling: touch;
+}
+.seckill {
+    width: 100%;
+    max-width: 100%;
+    font-size: inherit;
+    color: inherit;
+    text-decoration: inherit;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.element {
+    width: auto;
+    max-width: 100%;
+    box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    z-index: 1;
+    border-color: #222222;
+    border-width: 0;
+}
+ul, li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.seckill .goods-list-item {
+    position: relative;
+    height: 60px;
+    padding-left: 10px;
+    margin-bottom: 1px;
+    text-decoration: inherit;
+    margin-bottom: 10px;
+    background-color: rgb(255, 255, 255);
+    height: 265px;
+}
+.goods-list-mode .goods-list-item {
+    display: inline-block;
+    float: left;
+    padding-left: 0!important;
+    width: 50%;
+}
+.background-ele {
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+li {
+    display: list-item;
+    text-align: -webkit-match-parent;
+}
+.seckill .inner-content {
+    display: inline-block;
+    vertical-align: middle;
+    height: auto;
+    position: relative;
+    width: 100%;
+    text-decoration: inherit;
+    border-radius: inherit;
+    z-index: 1;
+}
+.goods-list-mode .goods-list-item .list-img {
+    display: block!important;
+    margin: 0 auto;
+}
+.seckill .list-img {
+    display: inline-block;
+    width: 60px;
+    height: 60px;
+    vertical-align: middle;
+}
+img {
+    border: 0;
+}
+.seckill .title-container {
+    padding-top: 0;
+}
+.seckill .title-container {
+    padding-top: 4px;
+    display: inline-block;
+    width: calc(100% - 80px);
+    text-decoration: inherit;
+    vertical-align: top;
+}
+.title-container .title, .seckill .title-container .title {
+    text-decoration: inherit;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+}
+.seckill .title-container p, .seckill .title-container .seckill-list-bottom {
+    width: 100%;
+    padding: 0 10px;
+    word-break: break-all;
+    box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+}
+.goods-list-mode .goods-list-item .title {
+    margin: 5px 0!important;
+}
+body, p {
+    margin: 0;
+}
+p {
+    display: block;
+    -webkit-margin-before: 1em;
+    -webkit-margin-after: 1em;
+    -webkit-margin-start: 0px;
+    -webkit-margin-end: 0px;
+}
+.seckill .title-container .seckill-list-bottom {
+    position: absolute;
+    bottom: 0px;
+}
+.goods-list-mode .title-container p:last-child, .goods-list-mode .title-container .seckill-list-bottom {
+    position: inherit!important;
+}
+.seckill .title-container .price {
+    font-size: 16px;
+}
+.title-container .price, .seckill .title-container .price {
+    color: #f60;
+    margin-right: 10px;
+}
+.goods-list-mode .price {
+    margin-right: 5px;
+}
+.seckill .title-container .oldprice {
+    font-size: 10px;
+    color: #a8a8a8;
+    text-decoration: line-through;
+}
+.goods-list-mode .seckill-progress-wrap, .goods-list-mode .countdown {
+    float: none !important;
+    margin-top: 5px;
+}
+.seckill-progress-wrap {
+    float: right;
+    font-size: 10px;
+    color: #999;
+}
+.goods-list-mode .seckill-progress {
+    width: 78px;
+    float: right;
+    margin-top: 4px;
+    margin-left: 0;
+}
+.seckill-progress {
+    display: inline-block;
+    margin-left: 10px;
+    width: 60px;
+    height: 6px;
+    border-radius: 5px;
+    border: 1px solid #f31e4a;
+    overflow: hidden;
+}
+.seckill-progress > span {
+    display: inline-block;
+    background-color: #fa6583;
+    height: 100%;
+    float: left;
+}
+.seckill .seckill-during .countdown {
+    background-color: #f31e4a;
+    color: #fff;
+}
+.seckill .countdown {
+    float: right;
+    background-color: #f1f2f6;
+    font-size: 10px;
+    padding: 0 3px;
+    color: #666;
+    height: 20px;
+    line-height: 20px;
+}
+.goods-list-mode .countdown {
+    text-align: center;
+}
+.seckill .countdown > label {
+    vertical-align: middle;
+}
+label {
+    cursor: default;
+}
+.seckill .seckill-during .countdown > span {
+    background-color: #9b0020;
+}
+.seckill .countdown > span {
+    display: inline-block;
+    height: 14px;
+    background-color: #232227;
+    color: #fff;
+    text-align: center;
+    line-height: 14px;
+    margin: 3px 2px;
+    padding: 0 3px;
+    border-radius: 4px;
+    vertical-align: top;
+}
+.js-list-container{
+    overflow: hidden;
+}

@@ -1,0 +1,123 @@
+--- a/src/api/assignment/index.js
++++ b/src/api/assignment/index.js
+@@ -105,9 +105,9 @@
+  * @param {Object} data
+  * @description 分页
+  */
+-export function gradPage(data) {
++export function professionPage(data) {
+   return request({
+-    url: '^/AppMgr/assignment/gradPage',
++    url: '^/AppMgr/assignment/professionPage',
+     method: 'post',
+     data
+   })
+--- a/src/views/mycourse/components/assignment/gradAssignment.vue
++++ b/src/views/mycourse/components/assignment/gradAssignment.vue
+@@ -5,7 +5,7 @@
+         <el-form :inline="true" :model="form" ref="form">
+         <el-form-item label="所属课程:" prop="courseId">
+             <el-select v-model="form.courseId"  filterable placeholder="全部">
+-                <el-option  v-for="item in courseList" :key="item.id" :label="item.name + (Number(item.type) === 1 ? '（班内课堂）' : '')" :value="String(item.id)">
++                <el-option  v-for="item in courseList" :key="item.id" :label="item.name + (Number(item.type) === 1 ? '（教师课堂）' : '')" :value="String(item.id)">
+                 </el-option>
+             </el-select>
+         </el-form-item>
+@@ -40,6 +40,7 @@
+                           <div class="c_title"><router-link :to="{ name: 'submitassignment', query: { id: item.id } }">{{ item.title }}</router-link></div>
+                             <div class="c_info">
+                               <span>所属课程：{{item.course.name}}</span>
++                              <span v-if="item.professionName" class="assignment-profession" :title="item.professionName">专业：{{ item.professionName }}</span>
+                           </div>
+                           <div style="margin-top:10px;" class="c_info">
+                               <span>创建时间：{{item.creationTime| formatTime('{y}-{m}-{d} {h}:{i}')}}</span>
+@@ -69,7 +70,7 @@
+  */
+ import page from '@/components/page'
+ 
+-import { gradPage } from '@/api/assignment/index'
++import { professionPage } from '@/api/assignment/index'
+ // import { submitAssignment } from '@/api/assignment'
+ export default {
+   components: { page },
+@@ -107,7 +108,7 @@
+       params.status = -1
+       const vm = this
+       // 获取学生的私有课程作业
+-      gradPage(params).then(e => {
++      professionPage(params).then(e => {
+         const data = e.data.data
+         vm.gradNotSubmit = data.total
+         vm.$emit('gradNotSubmit', vm.gradNotSubmit)
+@@ -129,7 +130,7 @@
+       const params = this.$formToParams(this.$refs.form)
+       params.status = this.choose
+       // 获取学生的私有课程作业
+-      gradPage(params).then(e => {
++      professionPage(params).then(e => {
+         const data = e.data.data
+         this.tableData = data.records
+         this.form.page.total = data.total
+@@ -213,6 +214,7 @@
+         .c_info{font-size: 13px;color: #666666;line-height: 20px; overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;}
++        .assignment-profession { display: block; overflow: hidden; text-overflow: ellipsis; }
+         .btn{ text-align: right;
+               width: 75px;
+               .c_btn{
+--- a/src/views/mycourse/components/assignment/groupAssignment.vue
++++ b/src/views/mycourse/components/assignment/groupAssignment.vue
+@@ -5,7 +5,7 @@
+         <el-form :inline="true" :model="form" ref="form">
+         <el-form-item label="所属课程:" prop="courseId">
+             <el-select v-model="form.courseId"  filterable placeholder="全部">
+-                <el-option  v-for="item in courseList" :key="item.id" :label="item.name + (Number(item.type) === 1 ? '（班内课堂）' : '')" :value="String(item.id)">
++                <el-option  v-for="item in courseList" :key="item.id" :label="item.name + (Number(item.type) === 1 ? '（教师课堂）' : '')" :value="String(item.id)">
+                 </el-option>
+             </el-select>
+         </el-form-item>
+--- a/src/views/mycourse/components/assignment/index.vue
++++ b/src/views/mycourse/components/assignment/index.vue
+@@ -2,11 +2,11 @@
+     <div class="mycourse" v-loading="loading">
+      <el-tabs v-model="activeName" type="card" @tab-click="handleClick" v-if="this.notSubmit.group!== undefined && this.notSubmit.grad !== undefined">
+         <el-tab-pane name="first">
+-          <span slot="label">班级课程 <i class="messageCount" v-if="this.notSubmit.grad>0">{{this.notSubmit.grad}}</i></span>
++          <span slot="label">专业作业 <i class="messageCount" v-if="this.notSubmit.grad>0">{{this.notSubmit.grad}}</i></span>
+           <grad-assignment :course-list="courseList"></grad-assignment>
+         </el-tab-pane>
+         <el-tab-pane name="second">
+-          <span slot="label">小组课程 <i class="messageCount" v-if="this.notSubmit.group>0">{{this.notSubmit.group}}</i></span>
++          <span slot="label">小组作业 <i class="messageCount" v-if="this.notSubmit.group>0">{{this.notSubmit.group}}</i></span>
+           <group-assignment :course-list="courseList"></group-assignment>
+         </el-tab-pane>
+      </el-tabs>
+@@ -16,7 +16,7 @@
+ <script>
+ import gradAssignment from './gradAssignment'
+ import groupAssignment from './groupAssignment'
+-import { groupPage, gradPage, studentAssignmentCourses } from '@/api/assignment/index'
++import { groupPage, professionPage, studentAssignmentCourses } from '@/api/assignment/index'
+ export default {
+   components: {
+     gradAssignment,
+@@ -54,7 +54,7 @@
+       vm.loading = true
+       vm.searchParam.page = vm.form.page
+       vm.searchParam.status = -1
+-      gradPage(vm.searchParam).then(e => {
++      professionPage(vm.searchParam).then(e => {
+         const data = e.data.data
+         this.$set(this.notSubmit, 'grad', data.total)
+         vm.loading = false
+--- a/src/views/mycourse/components/assignment/submit/runleft.vue
++++ b/src/views/mycourse/components/assignment/submit/runleft.vue
+@@ -3,6 +3,7 @@
+        <!-- 左侧文档 -->
+           <div class="step header" id="border">
+             <span>{{coursedata.title}}</span>
++            <div v-if="coursedata.professionName">面向专业：{{ coursedata.professionName }}</div>
+           </div>
+           <div class="content customscroll">
+             <span v-html="coursedata.summary"></span>

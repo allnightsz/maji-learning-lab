@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+    <link rel="stylesheet" href="/static/design/inform/index.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <div class="header">
+        <mt-navbar class="page-part" v-model="selected">
+            <a href="test"><mt-button icon="back" to="test"></mt-button></a>
+
+            <mt-tab-item id="1" class="nav">系统消息</mt-tab-item>
+            <mt-tab-item id="2" class="nav">互动消息</mt-tab-item>
+        </mt-navbar>
+    </div>
+    <div class="container">
+        <a v-bind:href="item.url" v-if="selected == 1" v-for="(item,index) in items">
+            <div  class="container-item" >
+                <div class="title">{{item.title}}</div>
+                <div class="time">{{item.time}}</div>
+                <img class="img" v-bind:src="item.img">
+                <div class="content">{{item.text}}</div>
+                <div class="slot">{{item.slot}}</div>
+            </div>
+        </a>
+        <a v-bind:href="item.url" v-if="selected == 2" v-for="(item,index) in news">
+            <div  class="container-item" >
+                <div class="title">{{item.title}}</div>
+                <div class="time">{{item.time}}</div>
+                <img class="img" v-bind:src="item.img">
+                <div class="content">{{item.text}}</div>
+                <div class="slot">{{item.slot}}</div>
+            </div>
+        </a>
+    </div>
+</div>
+<script src="/static/design/inform/index.js"></script>
+</body>
+</html>

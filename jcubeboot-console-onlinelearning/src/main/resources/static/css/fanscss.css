@@ -1,0 +1,55 @@
+﻿.fanlists .odd{
+    /*border-right:1px solid white;*/
+    border-bottom:1px solid #e5e5e5;
+    height:148px;
+    width:50%;
+    /*position:relative;*/
+    padding:28px 0px;
+    float:left;
+}
+.fanlists .odd_left{
+    border-right:1px solid #e5e5e5 !important;
+}
+.fanlists .odd_border{
+    height:100%;
+    width:100%;
+    padding-left:30px;
+}
+.fanlists .odd .pic{
+    float:left;
+    padding-left:10px;
+    /*position:relative;*/
+    box-sizing:border-box;
+}
+.fanlists .odd .pic img{
+    height:90px;
+    width:90px;
+}
+.fanlists .info{
+    float:left;
+    padding-left:20px;
+    height:90px;
+}
+.fanlists .info p.name{
+    font-size:16px;
+}
+.fanlists .info p{
+    color:#a9a9a9;
+    height:24px;
+    line-height:24px;
+    width:240px;
+    white-space:nowrap; 
+    text-overflow:ellipsis; 
+    overflow:hidden;
+}
+.fanlists .info .guanzhu{
+    margin-top:20px;    
+    width:70px !important;
+    height:26px !important;
+    text-align:center;
+    line-height:27px;
+    background-color:#DCDCDC;
+}
+.fanlists .info .guanzhu a{
+    color:white;
+}

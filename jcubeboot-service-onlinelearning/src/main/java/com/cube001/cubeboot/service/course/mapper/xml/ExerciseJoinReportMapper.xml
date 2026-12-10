@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.course.mapper.ExerciseJoinReportMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.course.entity.ExerciseJoinReport">
+        <id column="id" property="id" />
+        <result column="content" property="content" />
+        <result column="private_report" property="privateReport" />
+        <result column="exercise_join_id" property="exerciseJoinId" />
+        <result column="comment_number" property="commentNumber" />
+        <result column="click_number" property="clickNumber" />
+        <result column="word_number" property="wordNumber" />
+        <result column="like_number" property="likeNumber" />
+        <result column="creation_time" property="creationTime" />
+    </resultMap>
+
+    <resultMap id="pageMap" type="com.cube001.cubeboot.service.course.dto.ExerciseJoinReportDto" extends="BaseResultMap">
+        <association property="exerciseJoinDto" javaType="com.cube001.cubeboot.service.course.dto.ExerciseJoinDto">
+            <result column="exercise_id" property="exerciseId" />
+            <result column="student_id" property="studentId" />
+            <result column="training_id" property="trainingId" />
+            <association property="exercise" javaType="com.cube001.cubeboot.course.entity.Exercise">
+                <result column="name" property="name" />
+                <result column="knowledge" property="knowledge" />
+                <result column="complexity" property="complexity" />
+                <result column="file_type" property="fileType" />
+                <result column="category" property="category" />
+                <result column="content" property="content" />
+            </association>
+            <association property="student" javaType="com.cube001.cubeboot.base.entity.Student">
+                <result column="s_name" property="name" />
+                <result column="s_img_url" property="imgUrl" />
+                <result column="user_id" property="userId"></result>
+            </association>
+        </association>
+    </resultMap>
+
+    <sql id="detailField">
+        a.*,b.exercise_id,b.student_id,b.training_id,c.content,c.category,c.file_type,c.complexity,c.`name`,c.knowledge,d.`name` as s_name,d.img_url as s_img_url,d.user_id
+    </sql>
+
+    <select id="searchPage" resultMap="pageMap">
+        SELECT
+        <include refid="detailField"></include>
+        FROM t_exercise_join_report a
+        LEFT JOIN t_exercise_join b
+        ON a.exercise_join_id=b.id
+        LEFT JOIN t_exercise c
+        ON b.exercise_id=c.id
+        LEFT JOIN t_base_student d
+        ON b.student_id=d.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <update id="updateClick" parameterType="long">
+        UPDATE t_exercise_join_report SET click_number=click_number+1 WHERE id=#{id}
+    </update>
+    <update id="updateComment">
+        UPDATE t_exercise_join_report SET comment_number=comment_number+(#{count}) WHERE id=#{id}
+    </update>
+    <!--通过实验编号获取当前用户报告-->
+    <select id="findByExerciseId" resultMap="BaseResultMap">
+        select a.* from
+        t_exercise_join_report a
+        LEFT JOIN t_exercise_join b
+        ON a.exercise_join_id=b.id
+        WHERE b.exercise_id=#{exerciseId} and b.student_id=#{studentId}
+    </select>
+</mapper>

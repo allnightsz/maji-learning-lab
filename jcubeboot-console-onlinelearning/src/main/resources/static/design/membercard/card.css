@@ -1,0 +1,341 @@
+html {
+    font-family: Arial,'微软雅黑','Microsoft Yahei';
+    font-size: 14px;
+    -ms-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+html, body {
+    width: 100%;
+    font-size: 14px;
+    color: #444;
+    background-repeat: repeat;
+    overflow-x: hidden;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-attachment: fixed;
+}
+
+.card-region{
+    background-color: #ff6600;
+    padding: 20px;
+    margin: 10px;
+    color: #fff;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+    border-radius: 5px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100%;
+    background-size: cover;
+} 
+.card-header {
+    line-height: 25px;
+    font-size: 14px;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
+.shop-name {
+    float: left;
+    width: 100%;
+    background-size: 30px;
+    height: 50px;
+    font-size: 14px;
+    line-height: 35px;
+    margin-left: 0;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    word-break: break-all;
+}
+.shop-logo {
+    width: 30px;
+    height: 30px;
+    display: inline-block;
+    vertical-align: top;
+    background-size: 30px;
+    border-radius: 15px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-image: url("../../../static/img/logo.png");
+}
+.qr-code {
+    float: right;
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 30px;
+    background-image: url("../../../static/img/qc_code.png");
+}
+.member-type {
+    font-size: 14px;
+    line-height: 20px;
+    margin: 0;
+    margin-bottom: 10px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.card-content {
+    font-size: 12px;
+    overflow: hidden;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.expiry-date {
+    float: left;
+}
+.card-region .card-state {
+    float: right;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.user-area {
+    padding: 10px;
+    background-color: #fff;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 10px;
+}
+.logo {
+    width: 50px;
+    height: 50px;
+    background-size: 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 50%;
+    float: left;
+    background-image: url("../../../static/img/avatar.png");
+}
+h3, h4 {
+    margin: 0;
+    padding-left:70px;
+    font-size: 14px;
+    line-height: 20px;
+    font: inherit;
+}
+.block{
+    // border-image: url(/v2/image/wap/border-line-2.png) 2 stretch;
+    //border-top: 2px solid #e5e5e5;
+    //border-bottom: 2px solid #e5e5e5;
+    overflow: hidden;
+    margin: 10px 0;
+    background-color: #fff;
+    display: block;
+    position: relative;
+    font-size: 14px;
+}
+.membership-header {
+    font-size: 14px;
+    padding: 10px 0;
+    margin-left: 10px;
+    line-height: 22px;
+    //-webkit-border-image: url(/v2/image/wap/border-line.png) 2 stretch;
+    //-moz-border-image: url(/v2/image/wap/border-line.png) 2 stretch;
+    //border-image: url(/v2/image/wap/border-line.png) 2 stretch;
+    border-bottom: 2px solid #e5e5e5;
+}
+.membership-header2 {
+    font-size: 14px;
+    padding: 10px 0;
+    margin-left: 10px;
+    line-height: 22px;
+}
+.icon {
+    width: 25px;
+    height: 25px;
+    background-size: 25px 150px;
+    background-image: url("../../../static/img/icon_list.png");
+    display: inline-block;
+    vertical-align: middle;
+    background-repeat: no-repeat;
+}
+.membership {
+    font-size: 0;
+    padding: 0 10px;
+}
+ul {
+    list-style: none;
+}
+.arrow-right {
+    position: relative;
+    padding-left: 0px;
+}
+.arrow-right::after {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-top: 2px solid #cbc9cc;
+    border-right: 2px solid #cbc9cc;
+    -webkit-transform: rotate(45deg);
+    -moz-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+    top: 50%;
+    right: 3px;
+    margin-top: -5px;
+}
+.down::after {
+    content: '';
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-top: 2px solid #cbc9cc;
+    border-right: 2px solid #cbc9cc;
+    -webkit-transform: rotate(45deg);
+    -moz-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+    right: 13px;
+    margin-top: -5px;
+}
+.membership-item {
+    width: 30%;
+    font-size: 14px;
+    display: inline-block;
+    text-align: center;
+}
+.item-name {
+    width: 80px;
+    margin: 10px auto;
+    padding-top: 70px;
+    background-size: 100%;
+    background-repeat: no-repeat;
+}
+.free-shipping {
+    background-image: url("../../../static/img/icon_baoyou.png");
+}
+.discount {
+    background-image: url("../../../static/img/icon_zhekou.png");
+}
+.score {
+    background-image: url("../../../static/img/icon_jifen.png");
+}
+.block-sub-desc {
+    padding-bottom: 10px;
+    line-height: 15px;
+    padding-left: 20px;
+    overflow: hidden;
+    word-wrap: break-word;
+    color: #999;
+    font-size: 12px;
+}
+.icon-description{
+    background-position: 0 -25px;
+}
+.icon-cert{
+    background-position: 2px 0;
+    background-size: 20px;
+    background-image: url("../../../static/img/icon_pingzhen.png");
+}
+.icon-homepage {
+    background-position: 0 -75px;
+}
+.delete{
+    text-align: center;
+    font-size: 14px;
+}
+a {
+    color: #333;
+    background: transparent;
+    text-decoration: none;
+}
+.ft-links{
+    margin-top: 50px;
+    margin-bottom: 50px;
+    text-align: center;
+}
+.ft-links>a:not(:last-child) {
+    border-right: 1px solid #e5e5e5;
+}
+.ft-links>a {
+    padding: 0 6px;
+    color: #666;
+    font-size: 12px;
+}
+.mint-popup{
+    border-radius: 10px 10px 10px 10px;
+    width: 90%;
+}
+.member-popout{
+
+    border-radius: 10px 10px 0 0;
+}
+.popout-header {
+    background-color: #ff6600 ;
+    line-height: 35px;
+    font-size: 16px;
+    height: 100px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px 10px 0 0;
+}
+.clearfix {
+    zoom: 1;
+}
+.title {
+    float: left;
+    background-size: 30px;
+    height: 30px;
+    line-height: 30px;
+    margin-left: 20px;
+    margin-top: 15px;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    font-size: 15px;
+}
+.close {
+    background-color: transparent;
+    border: none;
+    color: #fff;
+    float: right;
+    margin-top: 15px;
+    margin-right: 15px;
+    font-size: 20px;
+}
+.card-region-popout {
+    margin-top: 15px;
+}
+.card-name {
+    margin-left: 20px;
+    color: #fff;
+    font-size: 20px;
+    float: left;
+    line-height: 22px;
+}
+.card-discount {
+    float: right;
+    font-size: 20px;
+    line-height: 22px;
+    color: #fff;
+    margin-right: 20px;
+}
+.popout-main {
+    background-color: #fff;
+    text-align: center;
+    border-radius: 0 0 10px 10px;
+}
+.qrcode {
+    width: 100%;
+    padding: 10px 0;
+}
+img {
+    width: 60%;
+}
+.code {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #666;
+}
+.term-popout {
+    background-color: #f7f7f7;
+    height: 20px;
+    line-height: 20px;
+    font-size: 10px;
+    color: #999;
+    border-radius: 0 0 10px 10px;
+}
+.tip{
+    text-align: center;
+    font-size: 12px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+}

@@ -1,0 +1,50 @@
+.controllogin{background: url("../images/logindg.png") no-repeat;
+                  background-size: 100% 100%;
+                  width: 100%;
+                  height: 100%;
+                  overflow-x: hidden;
+                  overflow-y: auto;
+              }
+.login{margin-top: 35%;font-size: 26px;font-weight: bolder;color: #ffffff;text-align: center;}
+.loginform{margin-top: 80px;}
+.loginform .form-item{margin: 0 10%; margin-top: 15px;}
+.loginform .form-item .form-item-input{ background:url(/static/images/signin_icon_acount_nor@3x.png) no-repeat 10px 15px; background-size: 20px; color: #666666; width: 82%;height: 50px; font-size: 15px;border: none;padding: 0 5% 0 13%;background-color: #f6f6f6; border-radius: 5px;}
+.loginform .form-item.password .form-item-input{background-image: url(/static/images/signin_icon_password_nor@3x.png);}
+.loginform .form-item .b-blue{font-weight: bolder;}
+.loginform .form-item.password .text{text-align: right;font-size: 14px;line-height: 25px;}
+.loginform .form-item.password .text a{color: #666666;}
+.loginform .weui-btn{cursor: pointer;background-color: #008fd0;border: none;}
+
+/**遥控页面*/
+.telecontrol{
+    background: url("../images/remotecontrol_bg@3x.png") no-repeat;
+    background-size: 100% 100%;
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+@font-face {
+    font-family: 'LcdD';
+    src: url('/static/font/液晶数字字体.TTF');
+}
+.linktext{text-align: center;margin: 50px 0;color: #484848;font-size: 28px;}
+.linktext .keyword{font-family: LcdD;font-size: 35px;color: red;}
+.telecontrol .title{height: 136px;}
+.telecontrol .title .home{padding: 30px;float: left;}
+.telecontrol .title .back{padding: 30px;float: right}
+.telecontrol .title .back_btn img{height: 70px;width: 70px; }
+.selectbtn{
+    background: url("../images/Choice_bg@3x.png") no-repeat;
+    background-size: 100% 100%;
+    margin: 0 auto;
+    width: 210px;
+    height: 210px;
+}
+.selectbtn a{display: block;}
+.selectbtn .topanddown{height: 60px;width: 90px;margin: 0 auto;}
+.selectbtn .center{
+    height: 90px;
+}
+.selectbtn .center .direction{float: left;width: 60px;height: 90px;}
+.selectbtn .center .ok{float: left;height: 90px;width: 90px;}

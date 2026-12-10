@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>预览-码迹店铺管理系统</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/bootstrap.css" />
+    <link rel="stylesheet" type="text/css" href="/static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/iconfont.css">
+    <link rel="stylesheet" href="/static/css/dk-style.css">
+    <link rel="stylesheet" href="/static/script/layui/css/layui.css">
+    <style>
+        .container {
+            width: 80%;
+            margin: 10px auto 0px;
+        }
+
+        .iphoneX {
+            width: 330px;
+            height: 670px;
+            background-image: url(http://cdn.jisuapp.cn/zhichi_frontend/static/webapp/images/preview/iphonex.png);
+            position: relative;
+            position: relative;
+            display: inline-block;
+            margin-left: 30px;
+            margin-right: 30px;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            z-index: 999;
+            vertical-align: middle;
+        }
+
+        .phone-head {
+            position: absolute;
+            top: 19px;
+            left: 20px;
+            width: 288px;
+            height: 32px;
+            border-radius: 27px 27px 0 0;
+            background-image: url(/static/images/iphonex-head-black1.png);
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            text-align: center;
+        }
+
+        .page-title {
+            margin-top: 37px;
+            display: inline-block;
+            width: 110px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #go-back {
+            color: #000;
+            top: 36px;
+            font-size: 12px;
+            line-height: 12px;
+            background-image: url(http://develop.zhichiwangluo.com/zhichi_frontend/static/webapp/images/preview/left-black.png);
+            background-size: auto 15px;
+            background-repeat: no-repeat;
+            background-position: left center;
+            padding-left: 14px;
+            cursor: pointer;
+            position: absolute;
+            left: 10px;
+        }
+
+        .phone-content {
+            position: absolute;
+            top: 50px;
+            left: 21px;
+            width: 288px;
+            height: 600px;
+            border-radius: 0 0 27px 27px;
+            overflow: hidden;
+            background-color: #fff;
+        }
+
+        .slideshow {
+            position: relative;
+            height: 100%;
+        }
+
+        .slideshow .hd {
+            height: 15px;
+            overflow: hidden;
+            position: absolute;
+            right: 5px;
+            bottom: 5px;
+            z-index: 1;
+        }
+
+        .slideshow .hd ul {
+            overflow: hidden;
+            zoom: 1;
+            float: left;
+        }
+
+        .slideshow .hd ul li {
+            float: left;
+            margin-right: 2px;
+            width: 15px;
+            height: 15px;
+            line-height: 14px;
+            text-align: center;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .slideshow .hd ul li.on {
+            background: #f00;
+            color: #fff;
+        }
+
+        .slideshow .bd {
+            position: relative;
+            height: 100%;
+            z-index: 0;
+            height: 100%;
+        }
+        .slideshow .bd ul,.slideshow .bd li{
+            height: 100%;
+        }
+        .slideshow .bd li {
+            zoom: 1;
+            vertical-align: middle;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+        }
+
+        .edit {
+            /*border:1px #e8e8e8 solid;*/
+            width: 30%;
+            margin: 10px;
+            padding: 10px;
+            box-shadow: 0px 0px 2px 0px;
+            display: flex;
+            flex-flow: column nowrap;
+            justify-content: flex-start;
+        }
+
+        .btn-link {
+            color: #888;
+        }
+
+        .btn-link:hover {
+            text-decoration: none;
+        }
+        .edit-title{
+            border-bottom: 1px solid #eeeeee;
+            padding: 15px;
+        }
+        .edit-title h4{
+            font-size: 20px;
+            font-weight: bolder;;
+        }
+        .edit-desc{
+            font-size: 16px;
+            padding: 15px;
+
+        }
+        .des-title{
+            color: #d4d4d4;
+            width: 100px;
+
+        }
+        .oper{
+            padding: 15px;
+            text-align: center;
+        }
+        .p-content{
+            display: flex;
+            flex-flow: row nowrap;
+        }
+
+    </style>
+</head>
+
+<body  ms-controller="myctrl">
+<div class="dk-detail dk-hide">
+    <div class="container">
+        <div class="iphoneX">
+            <div class="phone-head">
+                <span class="page-title" title="首页">首页</span>
+                <span id="go-back">返回</span>
+            </div>
+            <div class="phone-content">
+                <div class="slideshow" ms-if="shopShow==0">
+                    <div class="hd">
+                        <ul>
+                            <li ms-for="($index,img) in template.carousel" ms-attr="{class:$index==0?'on':''}">{{$index+1}}</li>
+
+                        </ul>
+                    </div>
+                    <div class="bd">
+                        <ul>
+                            <li ms-for="img in template.carousel"><img ms-attr="{src:img}" style="width: 295px;height: 100%" /> </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="slideshow" ms-if="shopShow!=0">
+                    <iframe style="height: 100%;" src="/h5/?appid=$[sid]" frameborder="0" allowtransparency="true" seamless=""></iframe>
+                </div>
+            </div>
+        </div>
+        <div class="edit">
+            <div class="edit-title">
+                <h4 ms-html="template.name"></h4>
+            </div>
+            <div class="edit-desc">
+                <p class="p-content">
+                    <span class="des-title">模板简介：</span>
+                    <span ms-html="template.desc"></span>
+                </p>
+            </div>
+            <div class="edit-desc">
+                <p class="p-content">
+                    <span class="des-title">扫码预览：</span>
+                    <span>
+                        <img style="width: 180px;height: 180px;" src="http://qr.liantu.com/api.php?text=$[host]/h5/?appid=$[sid]">
+                    </span>
+                </p>
+            </div>
+            <div class="oper">
+                <a href="#" class="btn btn-info btn-default" onclick="storedialog()">使用该模板</a>
+            </div>
+        </div>
+    </div>
+    <script type="text/template" id="template_form">
+        <form class="layui-form layui-form-pane dk-p20" lay-filter="formStoreInfo" id="formStoreInfo" method="post" action="">
+            <div class="layui-form-item">
+                <label class="layui-form-label">店铺名称</label>
+                <div class="layui-input-block">
+                    <input type="text" name="name" autocomplete="off" maxlength="20" lay-verify="required"
+                           placeholder="请输入名称"
+                           class="layui-input">
+                </div>
+            </div>
+            <!--<div class="layui-form-item">-->
+            <!--<label class="layui-form-label">店铺LOGO</label>-->
+            <!--<div class="layui-input-inline">-->
+            <!--<input type="text" name="logo" id="logoName" lay-verify="required" class="layui-input">-->
+            <!--</div>-->
+            <!--<div class="layui-input-inline">-->
+            <!--<button type="button" class="layui-btn" id="test1">上传图片</button>-->
+            <!--</div>-->
+            <!--</div>-->
+            <!--<div class="layui-form-item">-->
+            <!--<label class="layui-form-label">LOGO展示</label>-->
+            <!--<div class="layui-input-inline">-->
+            <!--<img id="logoPic" data-src="holder.js/140x140" class="img-thumbnail" alt="140x140" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9InllcyI/PjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjE0MCIgdmlld0JveD0iMCAwIDE0MCAxNDAiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjwhLS0KU291cmNlIFVSTDogaG9sZGVyLmpzLzE0MHgxNDAKQ3JlYXRlZCB3aXRoIEhvbGRlci5qcyAyLjYuMC4KTGVhcm4gbW9yZSBhdCBodHRwOi8vaG9sZGVyanMuY29tCihjKSAyMDEyLTIwMTUgSXZhbiBNYWxvcGluc2t5IC0gaHR0cDovL2ltc2t5LmNvCi0tPjxkZWZzPjxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+PCFbQ0RBVEFbI2hvbGRlcl8xNjUxOGE0ZGNiNiB0ZXh0IHsgZmlsbDojQUFBQUFBO2ZvbnQtd2VpZ2h0OmJvbGQ7Zm9udC1mYW1pbHk6QXJpYWwsIEhlbHZldGljYSwgT3BlbiBTYW5zLCBzYW5zLXNlcmlmLCBtb25vc3BhY2U7Zm9udC1zaXplOjEwcHQgfSBdXT48L3N0eWxlPjwvZGVmcz48ZyBpZD0iaG9sZGVyXzE2NTE4YTRkY2I2Ij48cmVjdCB3aWR0aD0iMTQwIiBoZWlnaHQ9IjE0MCIgZmlsbD0iI0VFRUVFRSIvPjxnPjx0ZXh0IHg9IjQ1LjUiIHk9Ijc0LjUiPjE0MHgxNDA8L3RleHQ+PC9nPjwvZz48L3N2Zz4=" data-holder-rendered="true" style="width: 190px; height: 190px;">-->
+            <!--</div>-->
+            <!--</div>-->
+            <div class="layui-form-item">
+                <!--<label class="layui-form-label">店铺到期</label>-->
+                <!--<div class="layui-input-inline">-->
+                <!--<input type="text" name="date" id="date1" autocomplete="off" lay-verify="required"
+                placeholder="选择日期" class="layui-input">-->
+                <!--</div>-->
+                <label class="layui-form-label">模板名称</label>
+                <div class="layui-input-block">
+                    <p class="bg-warning dk-pl20" style="line-height: 38px;" id="templateName"></p>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">店长QQ</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="qq" maxlength="10" autocomplete="off" lay-verify="required|number"
+                           placeholder="QQ"
+                           class="layui-input">
+                </div>
+                <label class="layui-form-label">店长手机</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="phone" maxlength="11"  autocomplete="off" lay-verify="required|phone"
+                           placeholder="手机号码"
+                           class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item layui-form-text">
+                <label class="layui-form-label">店铺简介</label>
+                <div class="layui-input-block">
+
+                    <!--<textarea placeholder="请输入内容" maxlength="255" name="summary" lay-verify="required" class="layui-textarea"></textarea>-->
+
+                    <textarea placeholder="请输入内容" maxlength="255" name="desc" lay-verify="required" class="layui-textarea"></textarea>
+                </div>
+            </div>
+            <div class="layui-form-item dk-txt-center">
+                <button id="buildShop" class="layui-btn"  lay-submit lay-filter="demo2">生成店铺</button>
+            </div>
+        </form>
+    </script>
+</div>
+<script type="text/javascript" src="/static/script/jquery-1.12.3.min.js"></script>
+<script type="text/javascript" src="/static/script/jquery.SuperSlide.2.1.1.js"></script>
+<script type="text/javascript" src="/static/script/bootstrap.min.js"></script>
+<script type="text/javascript" src="/static/script/avalon.js"></script>
+<script type="text/javascript" src="/static/script/layui/layui.js"></script>
+<script>
+
+    var laydate=null,upload=null;
+    layui.use(['form', 'layedit', 'laydate','upload'], function() {
+        laydate = layui.laydate;
+        upload = layui.upload;
+
+    })
+    var paramsStr=window.location.search.replace('?','').split('&');
+    var param={};
+    debugger
+    paramsStr.forEach(function (e) {
+        var kv=e.split('=');
+        param[kv[0]]=kv[1]
+
+    })
+
+
+
+
+
+    var vm = avalon.define({
+        $id:'myctrl',
+        template:{
+        },
+        shopShow:$[sid],
+        shop:{
+            name:'',
+            desc:'',
+            qq:'',
+            phone:'',
+            templateId:param.tid
+        },
+        getTemplate:function(){
+            $.ajax({
+                url:'/myshop/gettemplate?id='+param.tid,
+                type:'post',
+                dataType:'json',
+                success:function(e){
+                    var carousel=(JSON.parse(e.data.carousel) || {}).pages || []
+                    e.data.carousel=carousel
+                    vm.template=e.data
+                    avalon.scan()
+                    jQuery(".phone-content").slide({ mainCell: ".bd ul", autoPlay: false });
+
+                }
+            })
+        }
+    })
+    vm.$watch('onReady',function(){
+        vm.getTemplate()
+
+    })
+
+
+    function storedialog() {
+        layer.open({
+            type: 1,
+            skin: 'layui-layer-rim', //加上边框
+            area: ['670px'], //宽高
+            content: $("#template_form").html()
+        });
+        $("#templateName").text(vm.template.name);
+        layui.use('form', function(){
+
+            var form = layui.form;
+            //监听提交
+            form.on('submit(demo2)', function(data){
+                var putdata=data.field;
+                putdata.templateId=param.tid
+                $("#buildShop").removeClass("layui-btn-normal");
+                $("#buildShop").addClass("layui-btn-disabled");
+                var index = layer.load(1, {
+                    shade: [0.1,'#fff'] //0.1透明度的白色背景
+                });
+
+                $.ajax({
+                    url:'/myshop/build',
+                    data:JSON.stringify(putdata),
+                    contentType: 'application/json;charset=utf-8',
+                    type:'post',
+                    dataType:'json',
+                    success:function(){
+                        layer.alert('创建成功');
+                        window.location.href='/'
+                    },
+                    error:function(data){
+                        try{
+                            var msg=  data.responseJSON.data
+                            layer.alert(msg);
+
+                        }catch(e){
+                            layer.alert('创建失败');
+                        }finally {
+                            layer.close(index);
+                            $("#buildShop").addClass("layui-btn-normal");
+                            $("#buildShop").removeClass("layui-btn-disabled");
+                        }
+                    }
+                })
+                return false;
+            });
+        });
+
+
+
+
+
+
+        laydate.render({ elem: '#date1' });
+        //普通图片上传
+        var uploadInst = upload.render({
+            elem: '#test1',
+            url: '/upload/',
+            before: function(obj){
+                debugger
+                //预读本地文件示例，不支持ie8
+                obj.preview(function(index, file, result){
+                    $('#logoPic').attr('src', result); //图片链接（base64）
+                    $('#logoName').val(file.name);
+                });
+            }
+            ,done: function(res){
+                if(res.code > 0){//如果上传失败
+                    return layer.msg('上传失败');
+                }
+                //上传成功
+            }
+            ,error: function(){//演示失败状态，并实现重传
+                var demoText = $('#demoText');
+                demoText.html('<span style="color: #FF5722;">上传失败</span>');
+            }
+        });
+    }
+</script>
+</body>
+
+</html>

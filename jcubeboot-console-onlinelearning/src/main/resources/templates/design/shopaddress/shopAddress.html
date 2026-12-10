@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>Title</title>
+
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/shopaddress/shopAddress.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <div class="main-body">
+        <mt-cell>
+            <div style="width:100%;">
+                <b>默认地址</b>
+                <div v-if="defaultAddress !== null" style="margin-top:10px;">
+                    <table>
+                        <tbody>
+                        <tr>
+                            <td>收件人:</td>
+                            <td>{{defaultAddress.name}}</td>
+                        </tr>
+                        <tr>
+                            <td>联系电话:</td>
+                            <td>{{defaultAddress.tel}}</td>
+                        </tr>
+                        <tr>
+                            <td>联系地址:</td>
+                            <td>{{defaultAddress.address}}</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div style="width:100%; height:40px;">
+                        <div style="margin:5px 0px; float:right">
+                            <mt-button v-on:click="delAddress(defaultAddress)" type="danger" size="small">删除</mt-button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </mt-cell>
+        <div></div>
+        <mt-cell>
+            <div style="margin-top:20px; width:100%;">
+                <b>其他地址</b>
+                <div v-for="l in otherAddressList" style="margin-top:10px;">
+                    <table>
+                        <tbody>
+                        <tr>
+                            <td>收件人:</td>
+                            <td>{{l.name}}</td>
+                        </tr>
+                        <tr>
+                            <td>联系电话:</td>
+                            <td>{{l.tel}}</td>
+                        </tr>
+                        <tr>
+                            <td>联系地址:</td>
+                            <td>{{l.address}}</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div style="width:100%; height:40px;">
+                        <div style="margin:5px 0px; float:left">
+                            <mt-button v-on:click="setDefault(l)" type="primary" size="small">设为默认</mt-button>
+                        </div>
+                        <div style="margin:5px 0px; float:right">
+                            <mt-button v-on:click="delAddress(l)" type="danger" size="small">删除</mt-button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </mt-cell>
+    </div>
+    <div class="navBar">
+        <a class="addBtn" href="/AppDesign/UserCenter/Add">
+            <div style="width:50%; height:48px; margin:0 auto;">
+                <span style="line-height: 48px;display: block;margin:0 auto;text-align: center;">
+                    <img src="/static/icon/add.png" width="14px" height="14px" alt="">
+                    添加收货地址
+                </span>
+            </div>
+        </a>
+    </div>
+</div>
+<script src="/static/design/shopaddress/shopAddress.js"></script>
+</body>
+</html>

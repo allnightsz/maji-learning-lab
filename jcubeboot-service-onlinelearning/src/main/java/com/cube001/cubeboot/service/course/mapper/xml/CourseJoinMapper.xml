@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.course.mapper.CourseJoinMapper">
+
+    <!-- 开启二级缓存 -->
+    <!--<cache type="org.mybatis.caches.ehcache.LoggingEhcache"/>-->
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.course.entity.CourseJoin">
+        <id column="id" property="id" />
+        <result property="courseId" column="course_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="joinExercise" column="join_exercise"/>
+        <result property="learningProgress" column="learningProgress"/>
+        <result property="creationTime" column="creation_time"/>
+    </resultMap>
+
+    <resultMap id="pageMap" type="com.cube001.cubeboot.course.entity.CourseJoin" extends="BaseResultMap">
+        <association property="student" javaType="com.cube001.cubeboot.base.entity.Student">
+            <result property="name" column="studentName" />
+            <result property="professionId" column="profession_id"/>
+            <association property="profession" javaType="com.cube001.cubeboot.base.entity.Profession">
+                <id property="id" column="profession_id"/>
+                <result property="name" column="profession_name"/>
+            </association>
+            <association property="grade" javaType="com.cube001.cubeboot.base.entity.Grade">
+                  <result property="name" column="gradeName"></result>
+            </association>
+        </association>
+        <association property="course" javaType="com.cube001.cubeboot.course.entity.Course">
+            <result property="exerciseNumber" column="exerciseNumber" />
+        </association>
+        <association property="courseGroup" javaType="com.cube001.cubeboot.course.entity.CourseGroup">
+            <result property="name" column="course_group_name"></result>
+        </association>
+    </resultMap>
+
+    <resultMap id="joinCourseMap" type="com.cube001.cubeboot.service.course.dto.CourseJoinDto" extends="BaseResultMap">
+        <association property="course" javaType="com.cube001.cubeboot.course.entity.Course">
+            <result property="name" column="name" />
+            <result property="logo" column="logo" />
+            <result property="exerciseNumber" column="exercise_number" />
+            <result property="commentNumber" column="comment_number" />
+        </association>
+    </resultMap>
+    <select id="searchPage" resultMap="pageMap">
+        SELECT
+        tcpd.id AS id,
+        tcpd.student_id,
+        tbg.NAME AS gradeName,
+        tbs.NAME AS studentName, tbs.profession_id, p.name AS profession_name,
+        tcpd.join_exercise,
+        tbc.exercise_number AS exerciseNumber,
+        FORMAT( ( tcpd.join_exercise / tbc.exercise_number ), 2 ) * 100 AS learningProgress,
+        tcpd.creation_time,
+        e.name AS course_group_name
+        FROM
+        t_course_join tcpd
+        LEFT JOIN t_base_student tbs ON tbs.id = tcpd.student_id
+        LEFT JOIN t_base_profession p ON p.id = tbs.profession_id
+        LEFT JOIN t_base_course tbc ON tbc.id = tcpd.course_id
+        LEFT JOIN t_base_grade tbg ON tbg.id = tbs.grade_id
+        LEFT JOIN t_course_group e ON tcpd.course_group_id=e.id
+        <if test="ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+    </select>
+    <sql id="select">
+        SELECT c.user_id,a.*,b.logo,b.`name`,b.exercise_number,b.comment_number
+        FROM t_course_join a
+        LEFT JOIN t_base_course b
+        ON a.course_id = b.id
+        LEFT JOIN t_base_student c
+        ON a.student_id=c.id
+    </sql>
+    <select id="studentJoinCourse" resultMap="joinCourseMap">
+        <include refid="select"></include>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <!-- 获取学生的私有课程作业 -->
+    <select id="studentJoinPrivateCourseTask" resultMap="joinCourseMap">
+        <include refid="select"></include>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <!-- 获取学生的私有课程列表无分页 -->
+    <select id="studentJoinPrivateCourses" resultMap="joinCourseMap">
+        <include refid="select"></include>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

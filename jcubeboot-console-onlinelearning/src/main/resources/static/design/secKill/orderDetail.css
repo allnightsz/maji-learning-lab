@@ -1,0 +1,43 @@
+#app {
+    font-size: 14px;
+}
+html, body {
+    width: 100%;
+    font-size: 14px;
+    color: #444;
+    background-repeat: repeat;
+    overflow-x: hidden;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-attachment: fixed;
+}
+
+html {
+    font-family: Arial,'微软雅黑','Microsoft Yahei';
+    font-size: 14px;
+    -ms-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+.myOrder-wrap {
+    background-color: #eee;
+    height: 100%;
+}
+.page {
+    min-height: 495px;
+}
+.page {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+.zShow {
+    display: block!important;
+}
+.mint-navbar .mint-tab-item.is-selected {
+    border-bottom: 3px solid #ff7100;
+    color: #ff7100;
+}
+.mint-tab-item-label{
+    font-size: 14px;
+}

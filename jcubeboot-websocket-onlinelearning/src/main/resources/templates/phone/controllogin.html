@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <script type="text/javascript" src="/static/script/jquery-1.12.3.min.js"></script>
+    <script type="text/javascript" src="/static/script/avalon.js"></script>
+    <script src="/static/libs/weui2/js/zepto.min.js"></script>
+    <script src="/static/libs/weui2/js/zepto.weui.js"></script>
+    <link rel="stylesheet" href="/static/libs/weui2/css/weui.css"/>
+    <link rel="stylesheet" href="/static/libs/weui2/css/weuix.css"/>
+    <link rel="stylesheet" href="/static/css/phone.css" type="text/css">
+    <title>控制大屏-五四学涯</title>
+</head>
+<body>
+    <div class="controllogin" ms-controller="controllogin">
+        <div class="login">控制大屏</div>
+        <form class="loginform">
+            <div class="form-item">
+                <input class="form-item-input" ms-duplex="loginform.keyword" placeholder="请输入大屏编号" type="text" autocomplete="off" />
+            </div>
+            <div class="form-item password">
+                <input class="form-item-input" ms-duplex="loginform.userName" placeholder="请输入控制密钥" type="password" autocomplete="off" />
+            </div>
+            <div class="form-item">
+                <a ms-on-click="login" class="weui-btn">立即控制</a>
+            </div>
+        </form>
+    </div>
+    <script>
+        var vm = avalon.define({
+            $id: "controllogin",
+            loginform:{
+                userName:'',
+                keyword:''
+            },
+            login:function () {
+                if(this.loginform.userName=='' || this.loginform.keyword==''){
+                    $.toast("控制密钥及大屏编号不能为空！",'text');
+                    return
+                }
+                $.showLoading("连接大屏中");
+                $.ajax({
+                    url : "/phone/controllogin",
+                    type : "post",
+                    data: JSON.stringify(this.loginform),
+                    contentType: "application/json",
+                    success : function(result){
+                        $.hideLoading();
+                        window.location.href = "/phone/telecontrol/" + result;
+                    },
+                    error:function(result){
+                        var data = eval('('+result.responseText+')');
+                        $.hideLoading();
+                        $.toast(data.data, "forbidden");
+                    }
+                });
+            }
+        });
+        $('input').on('blur',function(){
+            setTimeout(function(){
+                window.scrollTo(0, 0)
+            },100)
+        })
+    </script>
+</body>
+</html>

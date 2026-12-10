@@ -1,0 +1,43 @@
+html,body{margin: 0px;width: 100%;height: 100%;}
+.bg-blue{background-color: #2a97f9 !important;}
+.b-blue{color: #2a97f9; border: 2px solid #2a97f9 !important;}
+.main{background: url("../images/signin_ibg@3x.png") no-repeat;
+    background-size: 100% 100%;
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.main .title{color: #666666;margin: 30px 0 0 0;text-align: center;font-weight: bolder;font-size: 16px;}
+.main .select-item{margin-top: 20px; padding: 0 2loginform0px;text-align: center; color: #666666;}
+.select-icon{ padding: 20px;font-size: 15px;cursor: pointer;}
+.select-icon .img{position: relative;}
+.select-icon .img img{border-radius: 50%;width: 97%;border: 1.5px solid #999999;}
+.select-icon.active .img::after{ content: '';width: 20px;height: 20px; background:url(/static/images/signin_icon_Selection_pre@3x.png) no-repeat;display: block; background-size: 20px;position: absolute;right: 10%;top: 75%;}
+.select-icon.active .img img{border-color: #2a97f9;}
+.select-icon.active{color: #2a97f9;}
+
+.loginform{margin-top: 80px;}
+.loginform .form-item{margin: 0 18%; margin-top: 15px;}
+.loginform .form-item .form-item-input{ background:url(/static/images/signin_icon_acount_nor@3x.png) no-repeat 10px 15px; background-size: 20px; color: #666666; width: 82%;height: 50px; font-size: 15px;border: none;padding: 0 5% 0 13%;background-color: #f6f6f6; border-radius: 5px;}
+.loginform .form-item.password .form-item-input{background-image: url(/static/images/signin_icon_password_nor@3x.png);}
+.loginform .form-item .b-blue{font-weight: bolder;}
+.loginform .form-item.password .text{text-align: right;font-size: 14px;line-height: 25px;}
+.loginform .form-item.password .text a{color: #666666;}
+.loginform .weui-btn{cursor: pointer;}
+.resetform{margin-top: 50px;}
+.resetform .form-item{margin: 0 20px; margin-top: 15px;}
+.resetform .form-item.input{background-color: #f6f6f6;border-radius: 5px;}
+
+
+
+
+
+
+
+
+
+
+
+
+

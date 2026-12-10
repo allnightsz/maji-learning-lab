@@ -1,0 +1,65 @@
+html {
+    font-family: Arial,'微软雅黑','Microsoft Yahei';
+    font-size: 14px;
+    -ms-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+html, body {
+    width: 100%;
+    font-size: 14px;
+    color: #444;
+    background-repeat: repeat;
+    overflow-x: hidden;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-attachment: fixed;
+}
+.page {
+    line-height: 40px;
+    padding-top: 10px;
+    padding-left: 5%;
+    padding-right: 5%;
+    background-color: #eee;
+}
+.page {
+    min-height: 495px;
+}
+.page {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+.page {
+    display: block!important;
+}
+div {
+    display: block;
+}
+.login-btn{
+    margin-top: 5px;
+}
+.mint-field-core{
+    font-size: 14px;
+}
+.mint-field-core{
+    border: 1px solid #ddd;
+    text-indent: 10px;
+    border-radius: 3px;
+    box-shadow: none;
+}
+input {
+    line-height: 20px;
+    padding: 6px 0;
+    outline: none;
+}
+.mint-field-other{
+    margin-left: 15px;
+}
+.mint-cell{
+    background-color: transparent;
+}
+.mint-cell-wrapper{
+    background-image: none;
+    padding: 0px;
+}

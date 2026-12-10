@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.training.mapper.TrainingMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.training.entity.Training">
+        <id column="id" property="id" />
+        <result column="title" property="title" />
+        <result column="summary" property="summary" />
+        <result column="type" property="type" />
+        <result column="training_path_id" property="trainingPathId" />
+        <result column="private_or_not" property="privateOrNot" />
+        <result column="student_id" property="studentId" />
+        <result column="code_id" property="codeId" />
+        <result column="like_number" property="likeNumber" />
+        <result column="can_edit" property="canEdit" />
+        <result column="creation_time" property="creationTime" />
+    </resultMap>
+
+    <!--大厅多表连接的分页映射结果集-->
+    <resultMap id="PageDtoResultMap" type="com.cube001.cubeboot.training.entity.Training">
+        <id column="id" property="id" />
+        <result column="title" property="title" />
+        <result column="difficult_level" property="difficultLevel" />
+        <result column="submit_time" property="submitTime" />
+        <result column="private_or_not" property="privateOrNot" />
+        <result column="like_number" property="likeNumber" />
+        <result column="is_approve" property="isApprove" />
+
+        <association property="student" javaType="com.cube001.cubeboot.base.entity.Student">
+            <result column="img_url" property="imgUrl" />
+            <result column="stu_name" property="name" />
+            <result column="stu_id" property="id" />
+            <result column="integral_score" property="integralScore"/>
+            <result column="user_id" property="userId"/>
+            <association property="profession" javaType="com.cube001.cubeboot.base.entity.Profession" notNullColumn="profession_id">
+                <id column="profession_id" property="id"/>
+                <result column="profession_name" property="name"/>
+            </association>
+        </association>
+
+        <association property="grade" javaType="com.cube001.cubeboot.base.entity.Grade">
+            <result column="grade_name" property="name" />
+        </association>
+    </resultMap>
+
+
+    <!--功能3: 实现大厅页面的 全部练习表 的多表连接分页-->
+    <select id="pageAllSelf" resultMap="PageDtoResultMap">
+        SELECT t.id,t.`title`,t.`difficult_level`,t.creation_time submit_time,t.`private_or_not`,t.`like_number`,
+        COALESCE(NULLIF(NULLIF(TRIM(u.userPic), ''), '/static/img/avatar.png'), NULLIF(TRIM(stu.img_url), '')) AS img_url,
+        stu.name stu_name,stu.id stu_id,stu.`integral_score`,stu.user_id,
+        pro.id AS profession_id, pro.name AS profession_name,
+        grade.name grade_name,IF(a.`link_id`,1,0) is_approve ,t.creation_time
+
+        FROM `t_training` t LEFT JOIN `t_base_student` stu ON t.`student_id`= stu.`id` AND t.`is_deleted`=0 AND stu.`is_deleted`=0
+        LEFT JOIN sys_user u ON u.id = stu.user_id AND u.isDelete = 0
+        LEFT JOIN `t_base_profession` pro ON pro.id=stu.`profession_id` AND pro.`is_deleted`=0
+        LEFT JOIN `t_base_grade` grade ON pro.`id`=grade.`profession_id` AND stu.`grade_id`=grade.`id` AND grade.`is_deleted`=0
+        LEFT JOIN  (SELECT link_id FROM t_approve WHERE user_id= #{userId} and is_deleted=0 )a ON t.id = a.link_id
+        <where>
+            t.`is_deleted`=0 ${ew.sqlSegment}
+        </where>
+        ORDER BY t.creation_time DESC
+    </select>
+    <!--功能2: 实现个人练习表的分页-->
+    <select id="pageOneself" resultMap="BaseResultMap">
+        SELECT t.id,t.title,t.summary,t.`type`,t.creation_time
+        FROM `t_training` t
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY t.creation_time DESC
+    </select>
+    <!--查询全部的练习记录-->
+    <select id="showAll" resultMap="BaseResultMap">
+        SELECT t.id,t.title,t.summary,t.`type`,t.creation_time
+        FROM `t_training` t
+        WHERE t.`student_id`=#{studentId} and t.is_deleted=0
+         ORDER BY t.creation_time DESC
+    </select>
+
+    <!--查询 根文件夹下的所有练习表-->
+    <select id="getListByHome" resultMap="BaseResultMap">
+        SELECT t.`id`,t.`title`,t.`summary`,t.`type`,t.creation_time
+        FROM `t_training` t
+        WHERE t.`student_id`=#{studentId} AND t.training_path_id = 0  and t.is_deleted=0
+         ORDER BY t.creation_time DESC
+    </select>
+    <!--根据id 查询一个非根文件夹下的所有练习表-->
+    <select id="getFolderListById" resultMap="BaseResultMap">
+        SELECT t.id,t.title,t.summary,t.type,t.creation_time
+        FROM `t_training` t
+        WHERE t.student_id=#{studentId}  and t.is_deleted=0  AND t.`training_path_id` = (
+            SELECT t2.`id`
+            FROM `t_training_path` t2
+            WHERE t2.id= #{dbId} and t2.student_id=#{studentId}  and t2.is_deleted=0
+        )
+         ORDER BY t.creation_time DESC
+    </select>
+    <resultMap id="TrainingAndCode" type="com.cube001.cubeboot.training.entity.Training">
+        <id column="tt_id" property="id" />
+        <result column="tt_title" property="title" />
+        <result column="tt_summary" property="summary" />
+        <result column="tt_can_edit" property="canEdit" />
+        <result column="tt_type" property="type" />
+        <result column="tt_training_path_id" property="trainingPathId" />
+        <result column="tt_private_or_not" property="privateOrNot" />
+        <result column="tt_student_id" property="studentId" />
+        <result column="tt_code_id" property="codeId" />
+        <result column="tt_like_number" property="likeNumber" />
+        <association property="code" javaType="com.cube001.cubeboot.training.entity.Code">
+            <id column="tc_id" property="id" />
+            <result column="tc_js_library" property="jsLibrary" />
+            <result column="tc_css_library" property="cssLibrary" />
+            <result column="tc_html" property="html" />
+            <result column="tc_html_config" property="htmlConfig" />
+            <result column="tc_js" property="js" />
+            <result column="tc_js_config" property="jsConfig" />
+            <result column="tc_css" property="css" />
+            <result column="tc_css_config" property="cssConfig" />
+        </association>
+        <association property="student" javaType="com.cube001.cubeboot.base.entity.Student">
+            <result column="s_name" property="name"></result>
+            <result column="s_code" property="code"></result>
+        </association>
+        <association property="user" javaType="com.cube001.cubeboot.core.authorization.entity.User">
+            <result column="u_id" property="id"></result>
+            <result column="u_name" property="name" />
+            <result column="userPic" property="userPic" />
+        </association>
+    </resultMap>
+    <select id="getTrainingAndCode" resultMap="TrainingAndCode">
+
+      SELECT tt.id AS tt_id ,tt.title AS tt_title, tt.summary AS tt_summary,
+            tt.type AS tt_type,tt.training_path_id AS tt_training_path_id,
+            tt.private_or_not AS   tt_private_or_not,tt.can_edit AS tt_can_edit ,
+            tt.student_id AS tt_student_id,
+            tt.code_id AS tt_code_id,
+            tt.like_number AS tt_like_number,
+            tc.id AS tc_id,tc.html AS tc_html,
+            tc.js_library AS tc_js_library, tc.css_library AS tc_css_library,
+            tc.html_config AS tc_html_config,
+            tc.js AS tc_js,tc.js_config AS tc_js_config,
+            tc.css AS tc_css,tc.css_config AS tc_css_config,
+            s.name as s_name,s.code as s_code,u.name as u_name,u.userPic,u.id as u_id
+       FROM
+      t_training tt
+      LEFT JOIN t_code tc
+      ON tc.id=tt.code_id
+      left join t_base_student s on tt.student_id = s.id
+      left join sys_user u on s.user_id = u.id
+      where tt.id=#{id}
+    </select>
+</mapper>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.course.mapper.ExerciseJoinRecordMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.course.entity.ExerciseJoinRecord">
+        <id column="id" property="id"/>
+        <result column="student_id" property="studentId"/>
+        <result column="exercise_join_id" property="exerciseJoinId"/>
+        <result column="minute" property="minute"/>
+        <result column="creation_time" property="creationTime"/>
+    </resultMap>
+
+    <select id="sumMinute" resultType="Integer">
+        SELECT SUM(minute) AS `minute`
+        FROM t_exercise_join_record WHERE
+        is_deleted=0 AND student_id=#{studentId}
+    </select>
+    <!--总学习天数-->
+    <select id="sumDay" resultType="Integer">
+        SELECT COUNT(DISTINCT(DATE_FORMAT(creation_time,'%Y-%c-%d'))) AS sumCount  FROM t_exercise_join_record WHERE
+        student_id=#{studentId} AND is_deleted=0
+    </select>
+    <!--学习记录统计-->
+    <select id="exerciseRecordStatistics"
+            resultType="com.cube001.cubeboot.service.course.dto.ExerciseJoinRecord.ExerciseRecordStatisticsDto">
+        select DISTINCT(DATE_FORMAT(creation_time,'%Y-%c-%d')) as time,SUM(minute) as study_time,COUNT(0) as study_count FROM t_exercise_join_record WHERE
+        creation_time>DATE_SUB(CURDATE(), INTERVAL 1 YEAR) AND student_id=#{studentId} AND is_deleted=0
+        GROUP BY DATE_FORMAT(creation_time,'%Y-%c-%d')
+    </select>
+    <!--获取当前连续学习天数-->
+    <!--思路：获取当前签到的最后时间(今天或昨天), 定义一个变量@i 对签到时间进行天数自减, 然后查询出当前记录签到时间是否与自减后的时间匹配.如果匹配表示天数是连续时间.-->
+    <!--参考：https://www.cnblogs.com/anye-15068156823/p/7272377.html-->
+    <select id="getContinuousDay" resultType="Integer">
+        SELECT COUNT(0) AS ContinuousDay FROM
+        (SELECT date_sub(a.creation_time, INTERVAL 1 DAY) 'signDate',
+        (@row_number := DATE_ADD(@row_number, INTERVAL - 1 DAY)) 'today'
+        FROM
+        (SELECT creation_time FROM
+        t_exercise_join_record WHERE student_id=#{studentId} AND is_deleted=0
+        ORDER BY creation_time DESC ) a
+        INNER JOIN (
+        SELECT @row_number := max(creation_time) AS signMax FROM t_exercise_join_record
+        WHERE student_id=#{studentId} AND is_deleted=0
+        AND ( TO_DAYS(creation_time) = TO_DAYS(curdate())
+        OR TO_DAYS(creation_time) = TO_DAYS(
+        DATE_ADD(curdate(), INTERVAL - 1 DAY)))) b
+        WHERE b.signMax IS NOT NULL
+        AND TO_DAYS(DATE_ADD(@row_number, INTERVAL - 1 DAY)) = TO_DAYS(
+        date_sub(a.creation_time, INTERVAL 1 DAY))) c
+    </select>
+    <select id="maxDay" resultType="Integer">
+        <![CDATA[SELECT c.days FROM
+        (
+        SELECT * FROM
+        (
+        SELECT @continue_day := (
+        CASE
+        WHEN (DATEDIFF(creation_time, @last_creation_time) = 1) THEN (@continue_day + 1)
+        WHEN (DATEDIFF(creation_time, @last_creation_time) < 1) THEN (@continue_day + 0)
+        ELSE 1 END
+        ) AS days,
+        (@cont_stage := (@cont_stage + IF(@continue_day = 1, 1, 0))) AS cont_stage,@last_creation_time := creation_time creation_time
+        FROM (
+        SELECT
+        creation_time AS creation_time
+        FROM
+        t_exercise_join_record
+        WHERE
+        is_deleted=0 AND student_id=#{studentId}
+        ORDER BY
+        creation_time
+        ) AS t1,
+        (SELECT @last_creation_time := NULL, @cont_stage := 0, @continue_day := 0) AS t2) p
+        WHERE p.creation_time<=SYSDATE()
+        ) c ORDER BY c.days DESC LIMIT 1]]>
+    </select>
+</mapper>

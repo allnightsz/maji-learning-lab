@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.base.mapper.TeacherMapper">
+
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.base.entity.Teachers">
+        <id column="id" property="id" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+        <result column="car_no" property="carNo"></result>
+        <result column="contact" property="contact" />
+        <result column="wechat" property="wechat" />
+        <result column="email" property="email" />
+        <result column="sex" property="sex" />
+        <result column="type" property="type" />
+        <result column="img_url" property="imgUrl" />
+        <result column="user_id" property="userId" />
+        <result column="adminStatus" property="adminStatus" />
+    </resultMap>
+    
+    <resultMap id="pageMap" type="com.cube001.cubeboot.base.entity.Teachers" extends="BaseResultMap">
+        <association property="user" javaType="com.cube001.cubeboot.core.authorization.entity.User">
+            <id column="u_id" property="id" />
+            <result column="u_userName" property="userName" />
+            <result column="u_emailAddress" property="emailAddress"/>
+            <result column="u_emailConfirmed" property="emailConfirmed"/>
+            <result column="u_phoneNumber" property="phoneNumber"/>
+            <result column="u_phoneNumberConfirmed" property="phoneNumberConfirmed"/>
+        </association>
+    </resultMap>
+
+    <sql id="sql">
+        select a.id,a.code,a.name,a.car_no,a.contact,a.email,a.sex,a.user_id,a.type,
+        u.id as u_id,u.userName as u_userName,u.emailAddress as u_emailAddress,
+        u.emailConfirmed as u_emailConfirmed,u.phoneNumber as u_phoneNumber, u.phoneNumberConfirmed as u_phoneNumberConfirmed,
+        a.id as adminStatus
+        from t_base_teacher a
+        left join sys_user u on a.user_id=u.id
+        <if test="ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+    </sql>
+
+
+    <select id="getAll" resultMap="pageMap">
+         select a.id,a.code,a.name,a.car_no,a.contact,a.email,a.sex,a.user_id,a.type,
+        u.id as u_id,u.userName as u_userName,u.emailAddress as u_emailAddress,
+        u.emailConfirmed as u_emailConfirmed,u.phoneNumber as u_phoneNumber, u.phoneNumberConfirmed as u_phoneNumberConfirmed,
+        a.id as adminStatus
+        from t_base_teacher a
+        left join sys_user u on a.user_id=u.id
+    </select>
+    <select id="searchPage" resultMap="pageMap">
+        <include refid="sql"></include>
+    </select>
+    <select id="selectWithUser" resultMap="pageMap">
+        select a.id,a.code,a.name,a.contact,a.email,a.sex,a.user_id,a.img_url,a.type,
+        u.id as u_id,u.userName as u_userName,u.emailAddress as u_emailAddress,
+        u.emailConfirmed as u_emailConfirmed,u.phoneNumber as u_phoneNumber, u.phoneNumberConfirmed as u_phoneNumberConfirmed
+        from t_base_teacher a
+        left join sys_user u on a.user_id=u.id
+        <where>
+            a.user_id = #{userId}
+        </where>
+    </select>
+
+</mapper>

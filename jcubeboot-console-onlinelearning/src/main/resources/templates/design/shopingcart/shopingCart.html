@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>Title</title>
+
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/shopingcart/shopingCart.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <mt-header fixed title="购物车">
+        <mt-button v-if="!isEditBox" v-on:click="isEditBox = true" slot="right">编辑</mt-button>
+        <mt-button v-else v-on:click="isEditBox = false" slot="right">完成</mt-button>
+    </mt-header>
+    <div class="container">
+        <div v-show="isEditBox" class="editBox">
+            <span v-bind:class="checkBg" class="checkbox">
+                <input v-on:click="changeAll" v-model="checkAll" class="check" type="checkbox">
+            </span>
+            <span class="labelTxt">全选</span>
+            <mt-button size="small" type="danger" >删除所选</mt-button>
+        </div>
+        <div class="carItem" v-for="(item,index) in shopItems">
+            <span v-bind:class="item.checkBg" class="checkbox">
+                <input v-on:click="change(index)" v-model="item.checkVal" class="check" type="checkbox">
+            </span>
+            <img class="imgBox" width="60px" height="60px;" src="http://img.weiye.me/zcimgdir/album/file_598ac1b91840e.jpg" alt="">
+            <div class="shopContent">
+                <div class="shopName">{{item.name}}</div>
+                <div class="shopPrice">价格￥<span>{{ item.price | toFixedTo}}</span></div>
+            </div>
+            <div class="countBox">
+                <button v-on:click="addOrminus(index,-1)" class="minus"><span>-</span></button>
+                <input readonly v-model="item.Num" class="countTxt" type="text">
+                <button v-on:click="addOrminus(index,1)" class="plus"><span>+</span></button>
+            </div>
+        </div>
+    </div>
+    <div class="footer">
+        <div class="footerCon">
+            <span v-bind:class="checkBg" class="checkbox">
+                <input v-on:click="changeAll" v-model="checkAll" class="check" type="checkbox">
+            </span>
+            <span class="labelTxt">全选</span>
+            <div class="balanceBtn">
+                <button>结算</button>
+            </div>
+            <div class="allPriceBox">
+                <p>合计：<span style="color:#f70">￥{{allPrice | toFixedTo}}</span></p>
+            </div>
+        </div> 
+    </div>
+</div>
+<script src="/static/design/shopingcart/shopingCart.js"></script>
+</body>
+</html>

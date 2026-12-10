@@ -1,0 +1,6 @@
+.inputTxt{padding:0;width:94%;margin:10px auto}
+.inputTxt input{width:96%;height:34px;display: inline-block; padding: 2px 2%; line-height: normal;border:none;border-radius:4px;font-size: 14px;}
+.inputTxt textarea{width:96%;height:145px;display: inline-block; padding: 2px 2%; line-height: normal;border:none;border-radius:4px;font-size: 14px;}
+.selectEl{width:30%;margin-left:3%;float:left;margin-bottom:10px;}
+.selectEl select{width:100%;min-width:95px; height:36px; padding:4px 10px;text-align: center;display: block;font-size: 14px;}
+.selectEl select option{display: block;padding:5px 30px; min-height: 1.2em;font-size: 14px;}

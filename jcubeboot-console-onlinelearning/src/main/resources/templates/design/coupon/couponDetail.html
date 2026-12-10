@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>Title</title>
+
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/coupon/couponDetail.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <div v-if="showQrcode" class="detailBox">
+        <div class="top">
+            <img class="logo" src="http://cdn.jisuapp.cn/zhichi_frontend/static/invitation/images/logo.png" alt="">
+            <div class="appName">母婴小程序（拼团）</div>
+        </div>
+        <div class="middle">
+            <div class="couName">{{item.name}}</div>
+            <div class="couSubName">{{item.use}}券</div>
+            <!-- 按钮通过判断是否已经领取来，和券的类型来确定会不会显示 -->
+            <div class="couBtn" v-bind:style="bgColor(item.type)">立即领取</div>
+            <!-- 判断是否已经领取决定是否显示二维码 -->
+            <div v-on:click="showQrcode = false" class="qrcode"><img src="/static/icon/qrcode.jpg" alt=""></div>
+            <div class="couUse">
+                <div class="item-name">使用条件:</div>
+                <div class="item-con">打{{item.use}}</div>
+            </div>
+            <div class="couTime">
+                <div class="item-name">可用时间</div>
+                <div class="item-con">
+                    <span>{{item.begin}}至{{item.end}}</span>
+                </div>
+            </div>
+        </div>
+        <div class="bottom">
+            <a href="#">
+                <div class="goHome">
+                    <div class="goHomeTxt">返回首页</div>
+                    <div class="right"></div>
+                </div>
+            </a>
+        </div>
+    </div>
+    <div v-else class="qrcodeBox">
+        <div class="top">
+            <div v-on:click="showQrcode = true" class="cancel">取消</div>
+            <div class="qr-name">母婴小程序（拼团）</div>
+            <div class="qr-title">{{item.name}}</div>
+        </div>
+        <div class="middle">
+            <div class="verify-block">
+                <img src="http://www.zhichiwangluo.com/index.php?r=AppShop/couponQrcode&app_id=fVVY0Fw2ZP&user_coupon_id=619552" alt="">
+                <div class="code">
+                    核销码：
+                    <span class="codeTxt">cp1729278298</span>
+                </div>
+                <div class="tip">提示：请提示商家扫码核销</div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/static/design/coupon/couponDetail.js"></script>
+</body>
+</html>

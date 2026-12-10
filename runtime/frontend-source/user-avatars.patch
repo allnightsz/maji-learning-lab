@@ -1,0 +1,959 @@
+--- /dev/null
++++ b/studentWeb/src/global/userAvatar.js
+@@ -0,0 +1,69 @@
++const colors = ['#28599A', '#276E75', '#595294', '#81513C', '#5B6E43', '#815778', '#256688']
++const initialsImages = new Map()
++
++function initialsImage(name) {
++  if (initialsImages.has(name)) return initialsImages.get(name)
++  const canvas = document.createElement('canvas')
++  canvas.width = canvas.height = 128
++  const ctx = canvas.getContext('2d')
++  const characters = Array.from(name || '人')
++  let hash = 0
++  characters.forEach(letter => { hash = (hash * 31 + letter.codePointAt(0)) >>> 0 })
++  ctx.fillStyle = colors[hash % colors.length]
++  ctx.fillRect(0, 0, 128, 128)
++  ctx.fillStyle = '#ffffff'
++  ctx.textAlign = 'center'
++  ctx.textBaseline = 'middle'
++  ctx.font = '600 72px "PingFang SC", "Microsoft YaHei", sans-serif'
++  ctx.fillText(characters[0].toUpperCase(), 64, 68)
++  const image = canvas.toDataURL('image/png')
++  initialsImages.set(name, image)
++  return image
++}
++
++function photoUrl(value) {
++  if (typeof value !== 'string') return ''
++  const url = value.trim()
++  // The original API sends this placeholder even when the stored photo is empty.
++  if (!url || /^(null|undefined)$/i.test(url) || /(?:^|\/)static\/img\/avatar\.png(?:[?#].*)?$/i.test(url)) return ''
++  return url.indexOf('upload/') === 0 ? '/' + url : url
++}
++
++function update(el, binding) {
++  const state = el.userAvatar
++  const data = binding.value || {}
++  const name = String(data.name || '').trim()
++  const url = photoUrl(data.src)
++  if (name === state.name && url === state.url) return
++  const sourceChanged = state.url !== url
++  state.name = name
++  state.url = url
++  el.alt = name ? name + '的头像' : '用户头像'
++  if (sourceChanged) state.failed = false
++  if (!url || state.failed) {
++    el.src = initialsImage(name)
++  } else if (sourceChanged) {
++    el.src = url
++  }
++}
++
++export default {
++  bind(el, binding) {
++    const state = {
++      onError() {
++        if (!state.url || state.failed) return
++        state.failed = true
++        el.src = initialsImage(state.name)
++      }
++    }
++    el.userAvatar = state
++    el.setAttribute('data-user-avatar', '')
++    el.addEventListener('error', state.onError)
++    update(el, binding)
++  },
++  update,
++  unbind(el) {
++    el.removeEventListener('error', el.userAvatar.onError)
++    delete el.userAvatar
++  }
++}
+--- a/studentWeb/src/main.js
++++ b/studentWeb/src/main.js
+@@ -35,6 +35,7 @@
+ } from './global/markdownFormat'
+ 
+ import vpermission from './global/vpermission'
++import userAvatar from './global/userAvatar'
+ 
+ Vue.use(Element, {
+   size: 'small', // set element-ui default size
+@@ -44,6 +45,7 @@
+ Vue.use(messageExtend)
+ Vue.use(markdownFormat)
+ Vue.directive('permission', vpermission)
++Vue.directive('user-avatar', userAvatar)
+ 
+ // markdown编辑器
+ import mavonEditor from 'mavon-editor'
+--- a/studentWeb/src/views/mycourse/components/userinfo.vue
++++ b/studentWeb/src/views/mycourse/components/userinfo.vue
+@@ -1,7 +1,7 @@
+ <template>
+     <div class="userinfo">
+         <div class="pic" @click="onclick">
+-           <img :src="avatar || require('@/assets/images/team-logo.png')" >
++           <img v-user-avatar="{ src: avatar, name: $store.getters.name }" >
+          <!-- <div class="medium" @click="onclick"><img :src="require('@/assets/student/Worksdisplay_edit.png')" ></div> -->
+         </div>
+         <div class="username">{{name}}
+--- a/studentWeb/src/views/mycourse/components/report.vue
++++ b/studentWeb/src/views/mycourse/components/report.vue
+@@ -22,7 +22,7 @@
+                       <el-col :span="18">
+                         <a @click="touser(item.exerciseJoinDto.student.userId)">
+                           <div class="avatar-img pull-left">
+-                            <img class="pull-left" :src="item.exerciseJoinDto.student.imgUrl"  alt="">
++                            <img class="pull-left" v-user-avatar="{ src: item.exerciseJoinDto.student.imgUrl, name: item.exerciseJoinDto.student.name }"  alt="">
+                           </div>
+                           <div class="user-name pull-left">{{item.exerciseJoinDto.student.name}}</div>
+                         </a>
+--- a/studentWeb/src/views/mycourse/components/tabs/discussion/replay.vue
++++ b/studentWeb/src/views/mycourse/components/tabs/discussion/replay.vue
+@@ -7,13 +7,13 @@
+      <div v-else>
+       <div  class="top-info" v-for="(c,index) in message" :key="index">
+           <el-row>
+-              <el-col :span="1"><div class="detail"><a @click="touser(c.userId)"><img :src="c.user.userPic" :onerror="defaultImg"></a></div></el-col>
++              <el-col :span="1"><div class="detail"><a @click="touser(c.userId)"><img v-user-avatar="{ src: c.user && c.user.userPic, name: (c.user && c.user.name) || c.userName }"></a></div></el-col>
+             <el-col :span="21"> <div class="course-body">
+               <div  class="c_info" @click="onLook(c.id)">【{{c.plateName}}】{{c.title}}</div>
+                <div style="padding-top:15px;padding-left:10px;" class="name">{{c.user.name}}&nbsp;&nbsp;&nbsp;&nbsp;{{c.creationTime | formatTime('{y}-{m}-{d} {h}:{i}')}}</div> 
+             </div>
+               <el-row>
+-                    <el-col :span="1"><div class="detail"><a @click="touser(c.userId)"><img :src="avatar"></a></div></el-col>
++                    <el-col :span="1"><div class="detail"><a @click="touser(c.userId)"><img v-user-avatar="{ src: (c.commentList[0].user && c.commentList[0].user.userPic) || avatar, name: (c.commentList[0].user && c.commentList[0].user.name) || c.commentList[0].userName }"></a></div></el-col>
+             <el-col :span="21"> <div class="course-body">
+               <div  class="c_info">{{ c.commentList[0].content }}</div>
+                <div style="padding-top:10px;" class="name">{{c.commentList[0].creationTime | formatTime('{y}-{m}-{d} {h}:{i}')}}</div> 
+@@ -38,7 +38,6 @@
+   data() {
+     return {
+       message: '',
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       // 分页和模糊查询
+       form: {
+         form: {
+--- a/studentWeb/src/views/course/discuss.vue
++++ b/studentWeb/src/views/course/discuss.vue
+@@ -15,7 +15,7 @@
+            <div class="detail" v-for="(item, index) in comment" :key="index">
+              <el-row  >
+                <el-col :span="4">
+-               <img v-if="item.user" :src="item.user.userPic" :onerror="defaultImg">
++               <img v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }">
+               </el-col>
+               <el-col :span="20">
+                 <div class="nickname-wrap">
+@@ -56,7 +56,6 @@
+   data() {
+     return {
+       loading: false,
+-      defaultImg: 'this.src="' + require('../../assets/images/default.jpeg') + '"', // 默认头像图像
+       form: {
+         form: {
+           linkId: this.courseId
+--- a/studentWeb/src/views/caselibrary/reportDetail.vue
++++ b/studentWeb/src/views/caselibrary/reportDetail.vue
+@@ -18,7 +18,7 @@
+                 </div>
+                 <div class="user-info clearfix">
+                     <div class="user-logo pull-left">
+-                        <a @click="touser(report.exerciseJoinDto.student.userId)"><img :src="report.exerciseJoinDto.student.imgUrl" alt=""></a>
++                        <a @click="touser(report.exerciseJoinDto.student.userId)"><img v-user-avatar="{ src: report.exerciseJoinDto.student.imgUrl, name: report.exerciseJoinDto.student.name }" alt=""></a>
+                     </div>
+                     <a class="user-name pull-left" @click="touser(report.exerciseJoinDto.student.userId)">{{report.exerciseJoinDto.student.name}}</a>
+                     <div class="time pull-left">{{report.creationTime}}</div>
+--- a/studentWeb/src/views/caselibrary/components/reportComment.vue
++++ b/studentWeb/src/views/caselibrary/components/reportComment.vue
+@@ -6,7 +6,7 @@
+         <div class="comment-item" v-for="item in comment" :key="item.id">
+             <el-row>
+                 <el-col :span="2">
+-                    <div class="user-logo" @click="touser(item.userId)"><img :src="item.user.userPic" :onerror="defaultImg"></div>
++                    <div class="user-logo" @click="touser(item.userId)"><img v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }"></div>
+                 </el-col>
+                 <el-col :span="22">
+                     <div class="user-info"><a class="username" @click="touser(item.userId)">{{item.user.name}}</a><span v-if="item.reply"> 回复 <a class="replyname" @click="touser(item.replyUserId)">{{item.replyUserName}}</a></span></div>
+@@ -38,7 +38,7 @@
+             <div class="submit-btn">
+                 <el-row>
+                 <el-col :span="12" class="user-info">
+-                    <img :src="avatar || require('@/assets/images/team-logo.png')" >
++                    <img v-user-avatar="{ src: avatar, name: $store.getters.name }" >
+                     <span>{{name}}</span>
+                 </el-col>
+                 <el-col :span="12" class="submit">
+@@ -68,7 +68,6 @@
+   },
+   data() {
+     return {
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       replyText: undefined,
+       form: {
+         page: {
+--- a/studentWeb/src/views/studypath/components/discuss.vue
++++ b/studentWeb/src/views/studypath/components/discuss.vue
+@@ -15,7 +15,7 @@
+            <div class="detail" v-for="(item, index) in comment" :key="index">
+              <el-row  >
+                <el-col :span="4">
+-              <a @click="touser(item.userId)"> <img :src="item.user.userPic" :onerror="defaultImg"></a>
++              <a @click="touser(item.userId)"> <img v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }"></a>
+               </el-col>
+               <el-col :span="20">
+                 <div class="nickname-wrap">
+@@ -54,7 +54,6 @@
+   data() {
+     return {
+       loading: false,
+-      defaultImg: 'this.src="' + require('../../../assets/images/default.jpeg') + '"', // 默认头像图像
+       form: {
+         page: {
+           current: 1,
+--- a/studentWeb/src/views/layout/components/Navbar.vue
++++ b/studentWeb/src/views/layout/components/Navbar.vue
+@@ -30,7 +30,7 @@
+     <div class="right-menu">
+       <el-dropdown class="avatar-container right-menu-item" trigger="click">
+         <div class="avatar-wrapper">
+-          <el-badge style="line-height: 0px;" :value="this.$store.state.user.noReadMsgCount" :hidden="(this.$store.state.user.noReadMsgCount)<=0" class="item"><img class="user-avatar" :src="avatar || require('@/assets/images/team-logo.png')"></el-badge>
++          <el-badge style="line-height: 0px;" :value="this.$store.state.user.noReadMsgCount" :hidden="(this.$store.state.user.noReadMsgCount)<=0" class="item"><img class="user-avatar" v-user-avatar="{ src: avatar, name: $store.getters.name }"></el-badge>
+           <i class="el-icon-caret-bottom"></i>
+         </div>
+         <el-dropdown-menu slot="dropdown" class="topdownmenu" style="width:220px;">
+@@ -43,7 +43,7 @@
+               </el-col>
+               <el-col :span="7">
+                 <div class="userpic">
+-                  <img class="user-avatar" :src="avatar || require('@/assets/images/team-logo.png')">
++                  <img class="user-avatar" v-user-avatar="{ src: avatar, name: $store.getters.name }">
+                 </div>
+               </el-col>
+             </el-row>
+--- a/studentWeb/src/views/training/components/runleft.vue
++++ b/studentWeb/src/views/training/components/runleft.vue
+@@ -10,7 +10,7 @@
+           <div class="detail">
+             <el-row>
+               <el-col :span="4">
+-                <img :src="entity.user.userPic" :onerror="defaultImg">
++                <img v-user-avatar="{ src: entity.user && entity.user.userPic, name: (entity.user && entity.user.name) || entity.userName }">
+               </el-col>
+               <el-col :span="20">
+                 <div class="nickname-wrap">
+@@ -77,8 +77,6 @@
+   props: ['entity'],
+   data() {
+     return {
+-      defaultImg:
+-        'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       look: false,
+       like: false,
+       flag: 0
+--- a/studentWeb/src/views/user/index.vue
++++ b/studentWeb/src/views/user/index.vue
+@@ -2,7 +2,7 @@
+     <div class="userbody">
+         <div class="userinfo clearfix">
+           <div class="user-avatar pull-left">
+-              <img :src="userinfo.avatar" :onerror="defaultImg">
++              <img v-user-avatar="{ src: userinfo.avatar, name: userinfo.name }">
+           </div>
+           <div class="pull-left userinfo-details">
+             <div class="username">{{userinfo.name}} 
+@@ -22,7 +22,7 @@
+                 <div class="sidebox-title">最近来访</div>
+                 <div class="sidebox-body">
+                   <div class="item clearfix" @click="touser(item.visitor)" v-for="(item,index) in recordList" :key="index">
+-                      <img class="pull-left" :onerror="defaultImg" :src="item.user.userPic">
++                      <img class="pull-left" v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }">
+                       <div class="info">
+                           <p>{{item.user.name}}</p>
+                           <p class="time">{{item.creationTime| formatTime('{y}-{m}-{d} {h}:{i}')}}</p>
+@@ -58,7 +58,6 @@
+   data() {
+     return {
+       userid: this.$route.params.id,
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像,
+       userinfo: { userType: 0 },
+       recordList: [],
+       form: {
+--- a/studentWeb/src/views/user/components/tabs/reply.vue
++++ b/studentWeb/src/views/user/components/tabs/reply.vue
+@@ -7,13 +7,13 @@
+      <div v-else>
+       <div  class="top-info" v-for="(c,index) in message" :key="index">
+           <el-row>
+-              <el-col :span="1"><div class="detail"><a @click="onLook(c.id)"><img :src="c.user.userPic" :onerror="defaultImg"></a> </div></el-col>
++              <el-col :span="1"><div class="detail"><a @click="onLook(c.id)"><img v-user-avatar="{ src: c.user && c.user.userPic, name: (c.user && c.user.name) || c.userName }"></a> </div></el-col>
+             <el-col :span="21"> <div class="course-body">
+               <div class="c_info"><a @click="onLook(c.id)">【{{c.plateName}}】{{c.title}}</a> </div>
+               <div style="padding-top:15px;padding-left:10px;" class="name">{{c.user.name}}&nbsp;&nbsp;&nbsp;&nbsp;{{c.creationTime | formatTime('{y}-{m}-{d} {h}:{i}')}}</div> 
+             </div>
+               <el-row>
+-                <el-col :span="1"><div class="detail"><img :src="avatar" :onerror="defaultImg"></div></el-col>
++                <el-col :span="1"><div class="detail"><img v-user-avatar="{ src: (c.commentList[0].user && c.commentList[0].user.userPic) || avatar, name: (c.commentList[0].user && c.commentList[0].user.name) || c.commentList[0].userName }"></div></el-col>
+                 <el-col :span="22"> <div class="course-body">
+                   <div class="c_info">{{c.commentList[0].content}}</div>
+                     <div style="padding-top:10px;" class="name">{{c.commentList[0].creationTime | formatTime('{y}-{m}-{d} {h}:{i}')}}</div>
+@@ -39,7 +39,6 @@
+   data() {
+     return {
+       message: '',
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       // 分页和模糊查询
+       form: {
+         page: {
+--- a/studentWeb/src/views/user/components/tabs/report.vue
++++ b/studentWeb/src/views/user/components/tabs/report.vue
+@@ -22,7 +22,7 @@
+                       <el-col :span="18">
+                         <a @click="touser(item.exerciseJoinDto.student.userId)">
+                           <div class="avatar-img pull-left">
+-                            <img class="pull-left" :src="item.exerciseJoinDto.student.imgUrl"  alt="">
++                            <img class="pull-left" v-user-avatar="{ src: item.exerciseJoinDto.student.imgUrl, name: item.exerciseJoinDto.student.name }"  alt="">
+                           </div>
+                           <div class="user-name pull-left">{{item.exerciseJoinDto.student.name}}</div>
+                         </a>
+--- a/studentWeb/src/views/dashboard/homeTop.vue
++++ b/studentWeb/src/views/dashboard/homeTop.vue
+@@ -5,7 +5,7 @@
+          <div class="home-top-left">
+              <div class="user-info-t1">
+                 <div class="user-img-t1">
+-                  <img class="user-avatar" :src="avatar || require('@/assets/images/team-logo.png')">
++                  <img class="user-avatar" v-user-avatar="{ src: avatar, name: $store.getters.name }">
+                 </div>
+                 <div class="user-info-t2">
+                     <div class="user-name">
+--- a/studentWeb/src/views/personinfo/userinfo.vue
++++ b/studentWeb/src/views/personinfo/userinfo.vue
+@@ -4,7 +4,7 @@
+             <el-col :span="2">
+              <div class="f_label" style="margin-top:50%;">头像:</div></el-col>
+             <el-col :span="5">
+-                 <img class="userPicMax" :src="avatar"/>
++                 <img class="userPicMax" v-user-avatar="{ src: avatar, name: $store.getters.name }"/>
+                  <div class="medium" @click="imagecropperShow=true">修改头像</div>
+             </el-col>
+         </el-row>
+--- a/studentWeb/src/views/commend/index.vue
++++ b/studentWeb/src/views/commend/index.vue
+@@ -60,7 +60,7 @@
+                 </div>
+                 <div class="detail">
+                   <div>
+-                    <img :src="c.user.userPic" :onerror="defaultImg">
++                    <img v-user-avatar="{ src: c.user && c.user.userPic, name: (c.user && c.user.name) || c.userName }">
+                   </div>
+                   <div></div>
+                   <div class="name">
+@@ -134,7 +134,6 @@
+       currentCodeId: undefined,
+       baseHost: process.env.BASE_API,
+       searParams: {},
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       input4: '', // 输入内容
+       loading: false,
+       visible: false,
+--- a/studentWeb/src/views/commend/components/runleft.vue
++++ b/studentWeb/src/views/commend/components/runleft.vue
+@@ -10,7 +10,7 @@
+           <div class="detail">
+             <el-row>
+               <el-col :span="4">
+-                <img :src="entity.user.userPic" :onerror="defaultImg">
++                <img v-user-avatar="{ src: entity.user && entity.user.userPic, name: (entity.user && entity.user.name) || entity.userName }">
+               </el-col>
+               <el-col :span="20">
+                 <div class="nickname-wrap">
+@@ -48,8 +48,6 @@
+   props: ['entity'],
+   data() {
+     return {
+-      defaultImg:
+-        'this.src="' + require('../../../assets/images/default.jpeg') + '"', // 默认头像图像
+       look: false,
+       like: false,
+       flag: 0
+--- a/studentWeb/src/views/community/index.vue
++++ b/studentWeb/src/views/community/index.vue
+@@ -14,7 +14,7 @@
+             <el-col :span="22"> <div class="course-body">
+               <div class="c_info" @click="onLookreport(r.id)">【实验报告】 {{r.exerciseJoinDto.exercise.name}}</div>
+                 <div class="detail">
+-                 <a @click="touser(r.exerciseJoinDto.student.userId)"> <img :src="r.exerciseJoinDto.student.imgUrl" :onerror="defaultImg"></a>
++                 <a @click="touser(r.exerciseJoinDto.student.userId)"> <img v-user-avatar="{ src: r.exerciseJoinDto.student.imgUrl, name: r.exerciseJoinDto.student.name }"></a>
+                   <div class="nickname-wrap">
+                  <a @click="touser(r.exerciseJoinDto.student.userId)">  <div class="name">{{r.exerciseJoinDto.student.name}}</div> </a>
+                 </div>
+@@ -35,7 +35,7 @@
+               <div class="c_info" @click="onLook(c.id)">【{{c.plateName}}】 {{c.title}}</div>
+                 <div class="detail">
+                   <div>
+-                   <a @click="touser(c.userId)"><img v-if="c.user" :src="c.user.userPic" :onerror="defaultImg"></a>
++                   <a @click="touser(c.userId)"><img v-user-avatar="{ src: c.user && c.user.userPic, name: (c.user && c.user.name) || c.userName }"></a>
+                   </div>
+                   <div class="nickname-wrap">
+                    <a @click="touser(c.userId)"><div class="name">{{c.user ? c.user.name : ''}}</div> </a>
+@@ -113,7 +113,6 @@
+         },
+         search: ''
+       },
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       loading: false // 加载
+     }
+   },
+--- a/studentWeb/src/views/community/reportDetail.vue
++++ b/studentWeb/src/views/community/reportDetail.vue
+@@ -18,7 +18,7 @@
+                 </div>
+                 <div class="user-info clearfix">
+                     <div class="user-logo pull-left">
+-                        <a @click="touser(report.exerciseJoinDto.student.userId)"><img :src="report.exerciseJoinDto.student.imgUrl" alt=""></a>
++                        <a @click="touser(report.exerciseJoinDto.student.userId)"><img v-user-avatar="{ src: report.exerciseJoinDto.student.imgUrl, name: report.exerciseJoinDto.student.name }" alt=""></a>
+                     </div>
+                     <a class="user-name pull-left" @click="touser(report.exerciseJoinDto.student.userId)">{{report.exerciseJoinDto.student.name}}</a>
+                     <div class="time pull-left">{{report.creationTime}}</div>
+--- a/studentWeb/src/views/community/topic.vue
++++ b/studentWeb/src/views/community/topic.vue
+@@ -18,7 +18,7 @@
+                 </div>
+                 <div class="user-info clearfix">
+                     <div class="user-logo pull-left">
+-                        <a  @click="touser(detail.userId)"><img :src="detail.user.userPic"  :onerror="defaultImg"></a>
++                        <a  @click="touser(detail.userId)"><img v-user-avatar="{ src: detail.user && detail.user.userPic, name: (detail.user && detail.user.name) || detail.userName }"></a>
+                     </div>
+                     <a class="user-name pull-left" @click="touser(detail.userId)">{{detail.user.name}}</a>
+                     <div class="time pull-left">{{detail.creationTime| formatTime('{y}-{m}-{d} {h}:{i}')}}</div>
+@@ -56,7 +56,6 @@
+     return {
+       message: '', // 帖子
+       list: [], // 相关帖子
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       correlationreports: [],
+       editReport: false,
+       content: undefined,
+--- a/studentWeb/src/views/community/components/reportComment.vue
++++ b/studentWeb/src/views/community/components/reportComment.vue
+@@ -6,7 +6,7 @@
+         <div class="comment-item" v-for="item in comment" :key="item.id">
+             <el-row>
+                 <el-col :span="2">
+-                    <div class="user-logo" @click="touser(item.userId)"><img :src="item.user.userPic" :onerror="defaultImg"></div>
++                    <div class="user-logo" @click="touser(item.userId)"><img v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }"></div>
+                 </el-col>
+                 <el-col :span="22">
+                     <div class="user-info"><a class="username" @click="touser(item.userId)">{{item.user.name}}</a><span v-if="item.reply"> 回复 <a class="replyname" @click="touser(item.replyUserId)">{{item.replyUserName}}</a></span></div>
+@@ -38,7 +38,7 @@
+             <div class="submit-btn">
+                 <el-row>
+                 <el-col :span="12" class="user-info">
+-                    <img :src="avatar || require('@/assets/images/team-logo.png')" >
++                    <img v-user-avatar="{ src: avatar, name: $store.getters.name }" >
+                     <span>{{name}}</span>
+                 </el-col>
+                 <el-col :span="12" class="submit">
+@@ -68,7 +68,6 @@
+   },
+   data() {
+     return {
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       replyText: undefined,
+       form: {
+         page: {
+--- a/studentWeb/src/views/community/components/topicComment.vue
++++ b/studentWeb/src/views/community/components/topicComment.vue
+@@ -6,7 +6,7 @@
+         <div  class="comment-item" v-for="item in comment" :key="item.id">
+             <el-row>
+                 <el-col :span="2">
+-                    <div class="user-logo"  @click="touser(item.user.id)"><img :src="item.user.userPic" :onerror="defaultImg"></div>
++                    <div class="user-logo"  @click="touser(item.user.id)"><img v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }"></div>
+                 </el-col>
+                 <el-col :span="22">
+                     <div class="user-info"><a class="username"  @click="touser(item.user.id)">{{item.user.name}}</a><span v-if="item.reply"> 回复 <a class="replyname"  @click="touser(item.replyUserId)">{{item.replyUserName}}</a></span></div>
+@@ -38,7 +38,7 @@
+             <div class="submit-btn">
+                 <el-row>
+                 <el-col :span="12" class="user-info">
+-                    <img :src="avatar || require('@/assets/images/team-logo.png')" >
++                    <img v-user-avatar="{ src: avatar, name: $store.getters.name }" >
+                     <span>{{name}}</span>
+                 </el-col>
+                 <el-col :span="12" class="submit">
+@@ -69,7 +69,6 @@
+   },
+   data() {
+     return {
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       replyText: undefined,
+       form: {
+         page: {
+--- /dev/null
++++ b/managerWeb/src/global/userAvatar.js
+@@ -0,0 +1,69 @@
++const colors = ['#28599A', '#276E75', '#595294', '#81513C', '#5B6E43', '#815778', '#256688']
++const initialsImages = new Map()
++
++function initialsImage(name) {
++  if (initialsImages.has(name)) return initialsImages.get(name)
++  const canvas = document.createElement('canvas')
++  canvas.width = canvas.height = 128
++  const ctx = canvas.getContext('2d')
++  const characters = Array.from(name || '人')
++  let hash = 0
++  characters.forEach(letter => { hash = (hash * 31 + letter.codePointAt(0)) >>> 0 })
++  ctx.fillStyle = colors[hash % colors.length]
++  ctx.fillRect(0, 0, 128, 128)
++  ctx.fillStyle = '#ffffff'
++  ctx.textAlign = 'center'
++  ctx.textBaseline = 'middle'
++  ctx.font = '600 72px "PingFang SC", "Microsoft YaHei", sans-serif'
++  ctx.fillText(characters[0].toUpperCase(), 64, 68)
++  const image = canvas.toDataURL('image/png')
++  initialsImages.set(name, image)
++  return image
++}
++
++function photoUrl(value) {
++  if (typeof value !== 'string') return ''
++  const url = value.trim()
++  // The original API sends this placeholder even when the stored photo is empty.
++  if (!url || /^(null|undefined)$/i.test(url) || /(?:^|\/)static\/img\/avatar\.png(?:[?#].*)?$/i.test(url)) return ''
++  return url.indexOf('upload/') === 0 ? '/' + url : url
++}
++
++function update(el, binding) {
++  const state = el.userAvatar
++  const data = binding.value || {}
++  const name = String(data.name || '').trim()
++  const url = photoUrl(data.src)
++  if (name === state.name && url === state.url) return
++  const sourceChanged = state.url !== url
++  state.name = name
++  state.url = url
++  el.alt = name ? name + '的头像' : '用户头像'
++  if (sourceChanged) state.failed = false
++  if (!url || state.failed) {
++    el.src = initialsImage(name)
++  } else if (sourceChanged) {
++    el.src = url
++  }
++}
++
++export default {
++  bind(el, binding) {
++    const state = {
++      onError() {
++        if (!state.url || state.failed) return
++        state.failed = true
++        el.src = initialsImage(state.name)
++      }
++    }
++    el.userAvatar = state
++    el.setAttribute('data-user-avatar', '')
++    el.addEventListener('error', state.onError)
++    update(el, binding)
++  },
++  update,
++  unbind(el) {
++    el.removeEventListener('error', el.userAvatar.onError)
++    delete el.userAvatar
++  }
++}
+--- a/managerWeb/src/main.js
++++ b/managerWeb/src/main.js
+@@ -38,6 +38,7 @@
+   markdownFormat
+ } from './global/markdownFormat'
+ import vpermission from './global/vpermission'
++import userAvatar from './global/userAvatar'
+ 
+ Vue.use(Element, {
+   size: 'small', // set element-ui default size
+@@ -47,6 +48,7 @@
+ Vue.use(messageExtend)
+ Vue.use(markdownFormat)
+ Vue.directive('permission', vpermission)
++Vue.directive('user-avatar', userAvatar)
+ 
+ // markdown编辑器
+ import mavonEditor from 'mavon-editor'
+--- a/managerWeb/src/views/teachercommunity/index.vue
++++ b/managerWeb/src/views/teachercommunity/index.vue
+@@ -14,7 +14,7 @@
+             <el-col :span="22"> <div class="course-body">
+               <div class="c_info" @click="onLookreport(r.id)">【实验报告】 {{r.exerciseJoinDto.exercise.name}}</div>
+                 <div class="detail">
+-                 <a @click="touser(r.exerciseJoinDto.student.userId)"> <img :src="r.exerciseJoinDto.student.imgUrl" :onerror="defaultImg"></a>
++                 <a @click="touser(r.exerciseJoinDto.student.userId)"> <img v-user-avatar="{ src: r.exerciseJoinDto.student.imgUrl, name: r.exerciseJoinDto.student.name }"></a>
+                   <div class="nickname-wrap">
+                  <a @click="touser(r.exerciseJoinDto.student.userId)">  <div class="name">{{r.exerciseJoinDto.student.name}}</div> </a>
+                 </div>
+@@ -34,10 +34,10 @@
+               <div class="c_info" @click="onLook(c.id)">【{{c.plateName}}】 {{c.title}}</div>
+                 <div class="detail">
+                   <div v-if="c.user && c.user.userPic !== null && c.user.userPic !== undefined">
+-                   <a @click="touser(c.userId)"><img :src="c.user.userPic" :onerror="defaultImg"></a>
++                   <a @click="touser(c.userId)"><img v-user-avatar="{ src: c.user && c.user.userPic, name: (c.user && c.user.name) || c.userName }"></a>
+                   </div>
+                   <div v-else>
+-                   <a @click="touser(c.userId)"><img :src="require('@/assets/images/default.jpeg')" :onerror="defaultImg"></a>
++                   <a @click="touser(c.userId)"><img v-user-avatar="{ src: c.user && c.user.userPic, name: (c.user && c.user.name) || c.userName }"></a>
+                   </div>
+                   <div class="nickname-wrap">
+                  <a @click="touser(c.userId)"><div class="name">{{c.user ? c.user.name : ''}}</div> </a>
+@@ -93,7 +93,6 @@
+       labels: [], // 标签
+       list: [], // 最新帖子
+       flag: false,
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       messageReadDialogVisible: false, // 消息阅读窗口显示状态
+       tableData3: [], // 列表数据
+       // 分页和模糊查询帖子
+--- a/managerWeb/src/views/teachercommunity/reportDetail.vue
++++ b/managerWeb/src/views/teachercommunity/reportDetail.vue
+@@ -18,7 +18,7 @@
+                 </div>
+                 <div class="user-info clearfix">
+                     <div class="user-logo pull-left">
+-                        <a @click="touser(report.exerciseJoinDto.student.userId)"><img :src="report.exerciseJoinDto.student.imgUrl" alt=""></a>
++                        <a @click="touser(report.exerciseJoinDto.student.userId)"><img v-user-avatar="{ src: report.exerciseJoinDto.student.imgUrl, name: report.exerciseJoinDto.student.name }" alt=""></a>
+                     </div>
+                     <a class="user-name pull-left" @click="touser(report.exerciseJoinDto.student.userId)">{{report.exerciseJoinDto.student.name}}</a>
+                     <div class="time pull-left">{{report.creationTime}}</div>
+--- a/managerWeb/src/views/teachercommunity/topic.vue
++++ b/managerWeb/src/views/teachercommunity/topic.vue
+@@ -18,7 +18,7 @@
+                 </div>
+                 <div class="user-info clearfix">
+                     <div class="user-logo pull-left">
+-                        <a href=""><img :src="detail.user.userPic"  ></a>
++                        <a href=""><img v-user-avatar="{ src: detail.user && detail.user.userPic, name: (detail.user && detail.user.name) || detail.userName }"  ></a>
+                     </div>
+                     <a class="user-name pull-left" href="">{{detail.user.name}}</a>
+                     <div class="time pull-left">{{detail.creationTime| formatTime('{y}-{m}-{d} {h}:{i}')}}</div>
+@@ -57,7 +57,6 @@
+     return {
+       message: '', // 帖子
+       list: [], // 相关帖子
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       correlationreports: [],
+       editReport: false,
+       content: undefined,
+--- a/managerWeb/src/views/teachercommunity/components/reportComment.vue
++++ b/managerWeb/src/views/teachercommunity/components/reportComment.vue
+@@ -6,7 +6,7 @@
+         <div class="comment-item" v-for="item in comment" :key="item.id">
+             <el-row>
+                 <el-col :span="2">
+-                    <div class="user-logo" @click="touser(item.userId)"><img :src="item.user.userPic" :onerror="defaultImg"></div>
++                    <div class="user-logo" @click="touser(item.userId)"><img v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }"></div>
+                 </el-col>
+                 <el-col :span="22">
+                     <div class="user-info"><a class="username" @click="touser(item.userId)">{{item.user.name}}</a><span v-if="item.reply"> 回复 <a class="replyname" @click="touser(item.replyUserId)">{{item.replyUserName}}</a></span></div>
+@@ -38,7 +38,7 @@
+             <div class="submit-btn">
+                 <el-row>
+                 <el-col :span="12" class="user-info">
+-                    <img :src="avatar || require('@/assets/images/team-logo.png')" >
++                    <img v-user-avatar="{ src: avatar, name: $store.getters.name }" >
+                     <span>{{name}}</span>
+                 </el-col>
+                 <el-col :span="12" class="submit">
+@@ -69,7 +69,6 @@
+   },
+   data() {
+     return {
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       replyText: undefined,
+       form: {
+         page: {
+--- a/managerWeb/src/views/teachercommunity/components/topicComment.vue
++++ b/managerWeb/src/views/teachercommunity/components/topicComment.vue
+@@ -6,7 +6,7 @@
+         <div  class="comment-item" v-for="item in comment" :key="item.id">
+             <el-row>
+                 <el-col :span="2">
+-                    <div class="user-logo"  @click="touser(item.user.id)"><img :src="item.user.userPic" :onerror="defaultImg"></div>
++                    <div class="user-logo"  @click="touser(item.user.id)"><img v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }"></div>
+                 </el-col>
+                 <el-col :span="22">
+                     <div class="user-info"><a class="username"  @click="touser(item.user.id)">{{item.user.name}}</a><span v-if="item.reply"> 回复 <a class="replyname"  @click="touser(item.replyUserId)">{{item.replyUserName}}</a></span></div>
+@@ -38,7 +38,7 @@
+             <div class="submit-btn">
+                 <el-row>
+                 <el-col :span="12" class="user-info">
+-                    <img :src="avatar || require('@/assets/images/team-logo.png')" >
++                    <img v-user-avatar="{ src: avatar, name: $store.getters.name }" >
+                     <span>{{name}}</span>
+                 </el-col>
+                 <el-col :span="12" class="submit">
+@@ -69,7 +69,6 @@
+   },
+   data() {
+     return {
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       replyText: undefined,
+       form: {
+         page: {
+--- a/managerWeb/src/views/basicInformation/student/detailStudent.vue
++++ b/managerWeb/src/views/basicInformation/student/detailStudent.vue
+@@ -4,7 +4,7 @@
+         <el-col :span="20">
+         <div class="userinfo clearfix">
+           <div class="user-avatar pull-left">
+-              <img :src="userinfo.avatar" :onerror="defaultImg">
++              <img v-user-avatar="{ src: userinfo.avatar, name: userinfo.name }">
+           </div>
+           <div class="pull-left userinfo-details">
+             <div class="username">{{userinfo.name}} 
+@@ -66,7 +66,6 @@
+       userid: '',
+       personScore: '', // 积分
+       stduentId: this.$route.params.id,
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       // userid: this.$router.params.id,
+       userinfo: { userType: 0 },
+       recordList: [],
+--- a/managerWeb/src/views/basicInformation/student/components/tabs/reply.vue
++++ b/managerWeb/src/views/basicInformation/student/components/tabs/reply.vue
+@@ -7,13 +7,13 @@
+      <div v-else>
+       <div  class="top-info" v-for="(c,index) in message" :key="index">
+           <el-row>
+-              <el-col :span="1"><div class="detail"><img :src="c.user.userPic" :onerror="defaultImg"></div></el-col>
++              <el-col :span="1"><div class="detail"><img v-user-avatar="{ src: c.user && c.user.userPic, name: (c.user && c.user.name) || c.userName }"></div></el-col>
+             <el-col :span="21"> <div class="course-body">
+               <div class="c_info" @click="onLook(c.id)">【{{c.plateName}}】{{c.title}}</div>
+               <div style="padding-top:15px;padding-left:10px;" class="name">{{c.user.name}}&nbsp;&nbsp;&nbsp;&nbsp;{{c.creationTime | formatTime('{y}-{m}-{d} {h}:{i}')}}</div> 
+             </div>
+               <el-row>
+-                <el-col :span="1"><div class="detail"><img :src="avatar"></div></el-col>
++                <el-col :span="1"><div class="detail"><img v-user-avatar="{ src: (c.commentList[0].user && c.commentList[0].user.userPic) || avatar, name: (c.commentList[0].user && c.commentList[0].user.name) || c.commentList[0].userName }"></div></el-col>
+                 <el-col :span="22"> <div class="course-body">
+                   <div class="c_info">{{c.commentList[0].content}}</div>
+                     <div style="padding-top:10px;" class="name">{{c.commentList[0].creationTime | formatTime('{y}-{m}-{d} {h}:{i}')}}</div>
+@@ -39,7 +39,6 @@
+   data() {
+     return {
+       message: '',
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       // 分页和模糊查询
+       form: {
+         page: {
+--- a/managerWeb/src/views/basicInformation/student/components/tabs/report.vue
++++ b/managerWeb/src/views/basicInformation/student/components/tabs/report.vue
+@@ -22,7 +22,7 @@
+                       <el-col :span="18">
+                         <a @click="touser(item.exerciseJoinDto.student.userId)">
+                           <div class="avatar-img pull-left">
+-                            <img class="pull-left" :src="item.exerciseJoinDto.student.imgUrl"  alt="">
++                            <img class="pull-left" v-user-avatar="{ src: item.exerciseJoinDto.student.imgUrl, name: item.exerciseJoinDto.student.name }"  alt="">
+                           </div>
+                           <div class="user-name pull-left">{{item.exerciseJoinDto.student.name}}</div>
+                         </a>
+--- a/managerWeb/src/views/person/components/userAvatarSetting.vue
++++ b/managerWeb/src/views/person/components/userAvatarSetting.vue
+@@ -7,7 +7,7 @@
+         </el-row>
+         <el-row>
+             <el-col :span="4">
+-                 <img class="userPicMax" :src="avatar"/>
++                 <img class="userPicMax" v-user-avatar="{ src: avatar, name: $store.getters.name }"/>
+             </el-col>
+         </el-row>
+         <el-row style="margin:20px 0px;">
+--- a/managerWeb/src/views/layout/components/Navbar.vue
++++ b/managerWeb/src/views/layout/components/Navbar.vue
+@@ -20,7 +20,7 @@
+ 
+       <el-dropdown class="avatar-container right-menu-item" trigger="click">
+         <div class="avatar-wrapper">
+-          <el-badge :value="this.$store.state.user.noReadMsgCount" :hidden="(this.$store.state.user.noReadMsgCount)<=0" class="item"><img class="user-avatar" :src="avatar || require('@/assets/images/team-logo.png')"></el-badge>
++          <el-badge :value="this.$store.state.user.noReadMsgCount" :hidden="(this.$store.state.user.noReadMsgCount)<=0" class="item"><img class="user-avatar" v-user-avatar="{ src: avatar, name: $store.getters.name }"></el-badge>
+           <i class="el-icon-caret-bottom"></i>
+         </div>
+         <el-dropdown-menu slot="dropdown" class="topdownmenu" style="width:220px;">
+@@ -32,7 +32,7 @@
+               </el-col>
+               <el-col :span="7">
+                 <div class="userpic">
+-                  <img class="user-avatar" :src="avatar || require('@/assets/images/team-logo.png')">
++                  <img class="user-avatar" v-user-avatar="{ src: avatar, name: $store.getters.name }">
+                 </div>
+               </el-col>
+             </el-row>
+--- a/managerWeb/src/views/coursemanage/pathmanage/discuss.vue
++++ b/managerWeb/src/views/coursemanage/pathmanage/discuss.vue
+@@ -9,7 +9,7 @@
+            <div class="detail" v-for="(item, index) in comment" :key="index">
+               <el-row>
+                <el-col :span="4">
+-               <img :src="item.user.userPic" :onerror="defaultImg">
++               <img v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }">
+                </el-col>
+               <el-col :span="20">
+                 <div class="nickname-wrap">
+@@ -49,7 +49,6 @@
+   },
+   data() {
+     return {
+-      defaultImg: 'this.src="' + require('../../../assets/images/default.jpeg') + '"', // 默认头像图像
+       form: {
+         page: {
+           current: 1,
+--- a/managerWeb/src/views/user/index.vue
++++ b/managerWeb/src/views/user/index.vue
+@@ -2,7 +2,7 @@
+     <div class="userbody">
+         <div class="userinfo clearfix">
+           <div class="user-avatar pull-left">
+-              <img :src="userinfo.avatar" :onerror="defaultImg">
++              <img v-user-avatar="{ src: userinfo.avatar, name: userinfo.name }">
+           </div>
+           <div class="pull-left userinfo-details">
+             <div class="username">{{userinfo.name}} 
+@@ -22,7 +22,7 @@
+                 <div class="sidebox-title">最近来访</div>
+                 <div class="sidebox-body">
+                   <div class="item clearfix" @click="touser(item.visitor)" v-for="(item,index) in recordList" :key="index">
+-                      <img class="pull-left" :onerror="defaultImg" :src="item.user.userPic">
++                      <img class="pull-left" v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }">
+                       <div class="info">
+                           <p>{{item.user.name}}</p>
+                           <p class="time">{{item.creationTime| formatTime('{y}-{m}-{d} {h}:{i}')}}</p>
+@@ -58,7 +58,6 @@
+   data() {
+     return {
+       userid: this.$route.params.id,
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像,
+       userinfo: { userType: 0 },
+       recordList: [],
+       form: {
+--- a/managerWeb/src/views/user/components/tabs/reply.vue
++++ b/managerWeb/src/views/user/components/tabs/reply.vue
+@@ -7,13 +7,13 @@
+      <div v-else>
+       <div  class="top-info" v-for="(c,index) in message" :key="index">
+           <el-row>
+-              <el-col :span="1"><div class="detail"><a @click="onLook(c.id)"><img :src="c.user.userPic" :onerror="defaultImg"></a></div></el-col>
++              <el-col :span="1"><div class="detail"><a @click="onLook(c.id)"><img v-user-avatar="{ src: c.user && c.user.userPic, name: (c.user && c.user.name) || c.userName }"></a></div></el-col>
+             <el-col :span="21"> <div class="course-body">
+               <div class="c_info"><a @click="onLook(c.id)">【{{c.plateName}}】{{c.title}}</a></div>
+               <div style="padding-top:15px;padding-left:10px;" class="name">{{c.user.name}}&nbsp;&nbsp;&nbsp;&nbsp;{{c.creationTime | formatTime('{y}-{m}-{d} {h}:{i}')}}</div> 
+             </div>
+               <el-row>
+-                <el-col :span="1"><div class="detail"><img :src="avatar" :onerror="defaultImg"></div></el-col>
++                <el-col :span="1"><div class="detail"><img v-user-avatar="{ src: (c.commentList[0].user && c.commentList[0].user.userPic) || avatar, name: (c.commentList[0].user && c.commentList[0].user.name) || c.commentList[0].userName }"></div></el-col>
+                 <el-col :span="22"> <div class="course-body">
+                   <div class="c_info">{{c.commentList[0].content}}</div>
+                     <div style="padding-top:10px;" class="name">{{c.commentList[0].creationTime | formatTime('{y}-{m}-{d} {h}:{i}')}}</div>
+@@ -39,7 +39,6 @@
+   data() {
+     return {
+       message: '',
+-      defaultImg: 'this.src="' + require('@/assets/images/default.jpeg') + '"', // 默认头像图像
+       // 分页和模糊查询
+       form: {
+         page: {
+--- a/managerWeb/src/views/user/components/tabs/report.vue
++++ b/managerWeb/src/views/user/components/tabs/report.vue
+@@ -22,7 +22,7 @@
+                       <el-col :span="18">
+                         <a @click="touser(item.exerciseJoinDto.student.userId)">
+                           <div class="avatar-img pull-left">
+-                            <img class="pull-left" :src="item.exerciseJoinDto.student.imgUrl"  alt="">
++                            <img class="pull-left" v-user-avatar="{ src: item.exerciseJoinDto.student.imgUrl, name: item.exerciseJoinDto.student.name }"  alt="">
+                           </div>
+                           <div class="user-name pull-left">{{item.exerciseJoinDto.student.name}}</div>
+                         </a>
+--- a/managerWeb/src/views/dashboard/school/components/homeTop.vue
++++ b/managerWeb/src/views/dashboard/school/components/homeTop.vue
+@@ -5,7 +5,7 @@
+          <div class="home-top-left">
+              <div class="user-info-t1">
+                 <div class="user-img-t1">
+-                  <img class="user-avatar" :src="avatar || require('@/assets/images/team-logo.png')">
++                  <img class="user-avatar" v-user-avatar="{ src: avatar, name: $store.getters.name }">
+                 </div>
+                 <div class="user-info-t2">
+                     <div class="user-name">
+--- a/managerWeb/src/views/dashboard/teacher/components/homeTop.vue
++++ b/managerWeb/src/views/dashboard/teacher/components/homeTop.vue
+@@ -5,7 +5,7 @@
+          <div class="home-top-left">
+              <div class="user-info-t1">
+                 <div class="user-img-t1">
+-                  <img class="user-avatar" :src="avatar || require('@/assets/images/team-logo.png')">
++                  <img class="user-avatar" v-user-avatar="{ src: avatar, name: $store.getters.name }">
+                 </div>
+                 <div class="user-info-t2">
+                     <div class="user-name">
+--- a/managerWeb/src/views/system/role/components/roleUserList.vue
++++ b/managerWeb/src/views/system/role/components/roleUserList.vue
+@@ -34,7 +34,7 @@
+       <el-table-column width="200px" align="left" label="账户">
+         <template slot-scope="scope">
+ 
+-          <img :src="scope.row.userPic" class="userPic"/>
++          <img v-user-avatar="{ src: scope.row.userPic, name: scope.row.name || scope.row.userName }" class="userPic"/>
+           <span>{{scope.row.userName}}</span>
+         </template>
+       </el-table-column>
+--- a/managerWeb/src/views/system/role/components/roleUserListAdd.vue
++++ b/managerWeb/src/views/system/role/components/roleUserListAdd.vue
+@@ -30,7 +30,7 @@
+       <el-table-column width="200px" align="left" label="账户">
+         <template slot-scope="scope">
+ 
+-          <img :src="scope.row.userPic" class="userPic"/>
++          <img v-user-avatar="{ src: scope.row.userPic, name: scope.row.name || scope.row.userName }" class="userPic"/>
+           <span>{{scope.row.userName}}</span>
+         </template>
+       </el-table-column>
+--- a/managerWeb/src/views/system/user/index.vue
++++ b/managerWeb/src/views/system/user/index.vue
+@@ -30,7 +30,7 @@
+       <el-table-column width="200px" align="left" label="账户">
+         <template slot-scope="scope">
+ 
+-          <img :src="scope.row.userPic" class="userPic"/>
++          <img v-user-avatar="{ src: scope.row.userPic, name: scope.row.name || scope.row.userName }" class="userPic"/>
+           <span>{{scope.row.userName}}</span>
+         </template>
+       </el-table-column>
+--- a/managerWeb/src/views/community/theme/replyTheme.vue
++++ b/managerWeb/src/views/community/theme/replyTheme.vue
+@@ -8,7 +8,7 @@
+            <div class="detail" v-for="(item, index) in comment" :key="index">
+                <el-row>
+                <el-col :span="4">
+-               <img :src="item.user.userPic" >
++               <img v-user-avatar="{ src: item.user && item.user.userPic, name: (item.user && item.user.name) || item.userName }" >
+                 </el-col>
+               <el-col :span="20">
+                 <div class="nickname-wrap">
+@@ -49,7 +49,6 @@
+   },
+   data() {
+     return {
+-      defaultImg: 'this.src="' + require('../../../assets/images/default.jpeg') + '"', // 默认头像图像
+       form: {
+         page: {
+           current: 1,
+--- a/managerWeb/src/views/assignmentmanage/assign/submit.vue
++++ b/managerWeb/src/views/assignmentmanage/assign/submit.vue
+@@ -44,7 +44,7 @@
+             <template slot-scope="scope"  >
+              <div style="margin:10px">
+                   <div class="stu-img">
+-                      <img :src="scope.row.student?scope.row.student.imgUrl:'null'" >
++                      <img v-user-avatar="{ src: scope.row.student && scope.row.student.imgUrl, name: scope.row.student && scope.row.student.name }" >
+                     </div>
+                     <div class="stu-info">
+                         <p><span class="stuName">{{scope.row.student?scope.row.student.name:'null'}}</span></p>

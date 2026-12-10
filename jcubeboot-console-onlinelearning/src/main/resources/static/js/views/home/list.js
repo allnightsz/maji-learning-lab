@@ -1,0 +1,1 @@
+webpackJsonp([6],{2:function(e,t){e.exports=vendors_library},551:function(e,t,n){"use strict";Object.defineProperty(t,"__esModule",{value:!0});var o=n(6),s=n(3),a=n(12);n.n(a);o.default.use(s.default),new o.default({el:"#app",components:{},methods:{showTip:function(){s.Dialog.alert({title:"标题",message:"弹窗内容"}).then(function(){})}}})}},[551]);

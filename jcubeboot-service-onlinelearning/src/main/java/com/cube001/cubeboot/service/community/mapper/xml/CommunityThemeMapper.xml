@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.community.mapper.CommunityThemeMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.community.entity.CommunityTheme">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="plate" property="plate" />
+        <result column="click" property="click" />
+        <result column="comment_number" property="commentNumber" />
+        <result column="title" property="title" />
+        <result column="content" property="content" />
+        <result column="creation_time" property="creationTime"></result>
+        <result column="plateName" property="plateName"></result>
+    </resultMap>
+    <resultMap id="pageMap" type="com.cube001.cubeboot.community.entity.CommunityTheme" extends="BaseResultMap">
+        <association property="user" javaType="com.cube001.cubeboot.core.authorization.entity.User">
+            <result column="s_name" property="name"></result>
+            <result column="userPic" property="userPic"></result>
+            <result column="userType" property="userType"></result>
+        </association>
+        <collection property="commentList" ofType="com.cube001.cubeboot.interact.entity.Comment">
+            <result column="c_user_name" property="userName"></result>
+            <result column="c_content" property="content"></result>
+            <result column="c_creation_time" property="creationTime"></result>
+        </collection>
+    </resultMap>
+    <update id="addCount" parameterType="java.lang.Long">
+        UPDATE t_community_theme tct
+        SET tct.click = tct.click + 1
+        WHERE
+            tct.id = ${id}
+    </update>
+    <!-- 增加帖子的评论数 -->
+    <update id="addComment">
+        update t_community_theme
+        set comment_number = comment_number + (#{count})
+        where id = #{id}
+    </update>
+    <update id="reduceCount" >
+        UPDATE t_community_theme tct
+        SET tct.comment_number = tct.comment_number - 1
+        WHERE
+            tct.id = ${id}
+    </update>
+    <!-- 获取个人帖子的内容和类型分页 -->
+    <select id="selectPageByStudent" resultMap="BaseResultMap">
+        select a.id,a.plate,a.click,a.user_id,a.comment_number,a.title,a.content,a.creation_time,
+        (select name from t_community_plate p where id = a.plate) as plateName
+        from t_community_theme a
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <!-- 根据帖子id获取帖子信息 -->
+    <select id="getThemeById" resultMap="pageMap">
+        select a.id,a.plate,a.user_id,a.click,a.comment_number,a.creation_time,a.title,a.content,s.name as s_name,s.userPic,
+        (select name from t_community_plate where id = a.plate) as plateName
+        from t_community_theme a
+        left join sys_user s on a.user_id = s.id
+        where a.id = #{id}
+    </select>
+    <!-- 获取所有的帖子 -->
+    <select id="selectAllThemePage" resultMap="pageMap">
+        select a.id,a.plate,a.click,a.comment_number,a.user_id,a.creation_time,a.title,a.content,s.name as s_name,s.userPic,s.userType,
+        (select name from t_community_plate where id = a.plate) as plateName
+        from t_community_theme a
+        left join sys_user s on a.user_id = s.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <!-- 获取用户个人的回复帖子主题和回复内容 -->
+    <select id="selectBySelfReply" resultMap="pageMap">
+        select a.id,a.plate,a.click,a.user_id,a.comment_number,a.creation_time,a.title,a.content,s.name as s_name,s.userPic,
+        (select name from t_community_plate where id = a.plate) as plateName,
+        tc.user_name as c_user_name,tc.content as c_content,tc.creation_time as c_creation_time
+        from t_community_theme a
+        left join sys_user s on a.user_id = s.id
+        left join t_comment tc on a.id = tc.link_id and tc.is_deleted = 0
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

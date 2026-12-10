@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>预览-码迹店铺管理系统</title>
+    <script type="text/javascript" src="/static/script/jquery-1.12.3.min.js"></script>
+    <style>
+        #iframe::-webkit-scrollbar{
+            width: 0px;
+            height: 0px;
+        }
+        .iphoneX {
+            width: 330px;
+            height: 670px;
+            background-image: url(http://cdn.jisuapp.cn/zhichi_frontend/static/webapp/images/preview/iphonex.png);
+            position: relative;
+            display: inline-block;
+            margin-right: 30px;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            z-index: 999;
+            vertical-align: middle;
+        }
+
+        .phone-head {
+            position: absolute;
+            top: 19px;
+            left: 20px;
+            width: 288px;
+            height: 32px;
+            border-radius: 27px 27px 0 0;
+            background-image: url(/static/images/iphonex-head-black1.png);
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            text-align: center;
+        }
+
+        .page-title {
+            margin-top: 37px;
+            display: inline-block;
+            width: 110px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .slideshow{
+            width: 286px;
+            height: 607px;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            /* height: 100%; */
+            overflow: hidden;
+            margin: 45px 0px 0px 21px;
+        }
+        iframe::-webkit-scrollbar{
+            width: 0;
+            height: 0;
+        }
+        #iframe{
+            height: 100%;
+            display: block;
+            -ms-transform: scale(0.9);
+            -moz-transform: scale(0.9);
+            transform-origin: 0 0;
+            -webkit-transform-origin: 0 0;
+            -ms-transform-origin: 0 0;
+            -moz-transform-origin: 0 0;
+            outline: none;
+            border: none
+        }
+        body::-webkit-scrollbar{
+            width: 0px;
+            height: 0px;
+        }
+        .container{
+            width: 80%;
+            margin: 10px auto 0px;
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body style="display: flex;flex-flow: row nowrap;justify-content: center;">
+<div class="container">
+    <div class="iphoneX">
+
+        <div class="phone-head">
+
+        </div>
+        <div class="phone-content">
+            <div class="slideshow" id="content">
+                <iframe  id="iframe"  frameborder="0" allowtransparency="true" seamless="" src="$[path]"></iframe>
+
+            </div>
+        </div>
+    </div>
+    <div style="width: 200px;text-align: center;">
+        <h4 style="padding-left: 20px;text-align: left;">扫码预览</h4>
+        <div>
+            <img src="http://qr.liantu.com/api.php?text=$[host]$[path]">
+        </div>
+
+    </div>
+</div>
+</div>
+
+
+<script>
+
+</script>
+</body>
+</html>

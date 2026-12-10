@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.course.mapper.CourseCollectMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.course.entity.CourseCollect">
+        <id column="id" property="id" />
+        <result column="course_id" property="courseId" />
+        <result column="user_id" property="userId" />
+        <result column="creation_time" property="creationTime" />
+    </resultMap>
+    <resultMap id="pageMap" type="com.cube001.cubeboot.service.course.dto.CourseCollectDto" extends="BaseResultMap">
+        <association property="course" javaType="com.cube001.cubeboot.course.entity.Course">
+            <result property="name" column="name" />
+            <result property="logo" column="logo"/>
+            <result property="commentNumber" column="comment_number" />
+            <result property="exerciseNumber" column="exercise_number" />
+            <result property="joinNumber" column="join_number" />
+        </association>
+    </resultMap>
+
+    <sql id="detailField">
+     a.id,a.user_id,a.course_id,a.creation_time,b.`name`,b.logo,b.comment_number,b.exercise_number,b.join_number
+    </sql>
+
+    <select id="searchPage" resultMap="pageMap">
+        select
+        <include refid="detailField"/>
+        from
+        t_course_collect a
+        LEFT JOIN t_base_course b
+        ON a.course_id=b.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

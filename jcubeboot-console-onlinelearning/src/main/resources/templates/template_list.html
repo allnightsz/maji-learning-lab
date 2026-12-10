@@ -1,0 +1,51 @@
+@var htmlPart={
+<div class="my-app-wrap">
+    <ul class="app-container no-more" id="app-container">
+        <li class="info" ms-for="el in templates">
+            <div class="info-top hover ehover1">
+                <img class="info-pic img-responsive" ms-attr="{src:el.cover}"/>
+                <div class="overlay">
+                    <div class="title">
+                        <h3 style="margin-top: 0px; font-size: 17px;">{{el.name}}</h3>
+                        <p class="detail dk-f14"></p>
+                    </div>
+                    <p class="info detail dk-f14">{{el.desc}}</p>
+                </div>
+            </div>
+            <div class="info-bottom">
+                <div class="info-bottom-txt">
+                    <p>名称：{{el.name}}</p>
+                    <p>类型：{{el.desc}}</p>
+                </div>
+                <a ms-attr="{href:'/myshop/templatedetail?tid='+el.id}"href="/detail" class="btn btn-warning" style="border-radius: 0px;margin-top: 8px;" target="_blank">选择模板</a>
+            </div>
+        </li>
+    </ul>
+</div>
+@};
+
+@var jsPart={
+<script type="text/javascript" src="/static/script/jquery.SuperSlide.2.1.1.js"></script>
+<script type="text/javascript" src="/static/script/avalon.js"></script>
+<script>
+        var vm = avalon.define({
+            $id: "myapp",
+            templates: [],
+            getTemplateList:function(){
+                $.ajax({
+                    url:'/myshop/gettemplatelist',
+                    type:'post',
+                    dataType:'json',
+                    success:function(e){
+                        vm.templates=e.data;
+                    }
+                })
+            }
+        })
+        vm.$watch('onReady',function () {
+            console.log('执行')
+            vm.getTemplateList()
+        })
+</script>
+@};
+@include("/inc/layout.html",{title:"我的店铺",jsSection:jsPart,htmlSection:htmlPart,headSection:null}){};

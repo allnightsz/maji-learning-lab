@@ -1,0 +1,779 @@
+--- a/managerWeb/src/views/basicInformation/student/index.vue
++++ b/managerWeb/src/views/basicInformation/student/index.vue
+@@ -4,30 +4,18 @@
+           <el-form :inline="true" :model="form" ref="form" class="demo-form-inline">
+             <div class="search-left">
+               <el-form-item label="专业:"  prop="professionId" >
+-                <el-select v-model="form.professionId" filterable placeholder="全部">
++                <el-select v-model="form.professionId" clearable filterable placeholder="全部">
+                   <el-option  v-for="(item,index) in professions" :key="index" :label="item.name"  :value="item.id">
+                   </el-option>
+                 </el-select>
+               </el-form-item>
+-              <el-form-item label="年级:" prop="year">
+-                <el-select v-model="form.year"  filterable placeholder="请选择">
+-                  <el-option  v-for="(item,index) in grades" :key="index" :label="item.name"  :value="item.code">
+-                  </el-option>
+-                </el-select>
+-              </el-form-item>
+             </div>
+-            <el-form-item label="班级:" prop="gradeId">
+-              <el-select v-model="form.gradeId"  filterable placeholder="请选择">
+-                <el-option  v-for="(item,index) in classInfo" :key="index" :label="item.name"  :value="item.id">
+-                </el-option>
+-              </el-select>
+-            </el-form-item>
+             <el-form-item label="学生:" prop="name" fop="like">
+               <el-input v-model="form.name"  placeholder="请输入学生姓名"  prefix-icon="el-icon-search"  >
+                </el-input>
+             </el-form-item>
+             <el-form-item>
+-               <el-button icon="el-icon-search" type="primary" @click="getList">搜索</el-button>
++               <el-button icon="el-icon-search" type="primary" @click="search">搜索</el-button>
+                 <el-button plain @click="resetForm('form')">重置</el-button>
+             </el-form-item>
+             <!-- <div class="detail">
+@@ -100,12 +88,6 @@
+               label="专业名称"
+               align="center"
+             >
+-            </el-table-column>
+-             <el-table-column
+-              prop="grade.name"
+-              sortable
+-              label="班级"
+-              align="center">
+             </el-table-column>
+              <el-table-column
+               prop="email"
+@@ -173,14 +155,11 @@
+   delBatchStudent,
+   exportByIds,
+   delSingleStudent,
+-  fetchGrades,
+-  getClassByYear, // 通过年级查询班级
+   createReport,
+   resetPass,
+   unbindPhone,
+-  getProfessionWithGrade
++  getAllProfession
+ } from '@/api/base/student'
+-import { fetchList } from '@/api/base/class'
+ export default {
+   name: 'student',
+   components: {
+@@ -193,8 +172,6 @@
+     return {
+       loading: false, // 是否加载
+       professions: [], // 所有专业
+-      grades: [], // 所有年级
+-      classInfo: [], // 所有班级
+       searchForm: {}, // 搜索条件
+       tableData3: [], // 列表数据
+       multipleSelection: [], // 多选框
+@@ -202,7 +179,6 @@
+       exportVisible: false, // 导入
+       fileList: [], // 上传文件列表
+       editStudentVisible: false, // 修改
+-      check: false, // 查看
+       // 分页和模糊查询
+       form: {
+         page: {
+@@ -215,62 +191,19 @@
+   },
+   // 获取学生信息列表
+   created() {
+-    if (this.grades.length === 0) {
+-      this.getGrades()
+-    }
+     if (this.$route.query.professionId) {
+-      this.$set(this.form, 'professionId', this.$route.query.professionId)
+-      this.check = true
+-    }
+-    if (this.$route.query.gradeId) {
+-      this.$set(this.form, 'gradeId', this.$route.query.gradeId)
+-      fetchList().then(e => {
+-        this.classInfo = e.data.data
+-      })
+-    }
+-    this.$nextTick(e => {
+-      this.getList()
+-      if (this.check) {
+-        this.getProfessionWithGrade()
+-      }
++      this.$set(this.form, 'professionId', String(this.$route.query.professionId))
++    }
++    getAllProfession().then(response => {
++      this.professions = response.data.data
+     })
+-  },
+-  // 监测专业是否改变，并实时更新班级
+-  watch: {
+-    newProfession(val, oldVal) {
+-      if (val) {
+-        getProfessionWithGrade().then(response => {
+-          this.professions = response.data.data
+-          for (let i = 0; i < this.professions.length; i++) {
+-            if (this.professions[i].id === val) {
+-              this.classInfo = this.professions[i].gradeList
+-            }
+-          }
+-        })
+-        this.$set(this.form, 'gradeId', undefined)
+-      } else {
+-        this.classInfo = []
+-      }
+-    },
+-    newYear(val, oldVal) {
+-      if (val) {
+-        getClassByYear(val).then(e => {
+-          this.classInfo = e.data.data
+-        })
+-        this.$set(this.form, 'gradeId', undefined)
+-      }
+-    }
+-  },
+-  // 监测院系是否改变，返回院系的Id;监测专业是否改变，返回专业的Id
+-  computed: {
+-    newProfession() {
+-      return this.form.professionId
+-    },
+-    newYear() {
+-      return this.form.year
+-    }
++    this.$nextTick(() => this.getList())
+   },
+   methods: {
++    search() {
++      this.form.page.current = 1
++      this.getList()
++    },
+     // 获取学生序号 index [Int] 返回学生序号
+     indexMethod(index) {
+       return index + 1 + this.form.page.pageCount * (this.form.page.current - 1)
+@@ -283,15 +216,6 @@
+         this.tableData3 = e.data.data.records
+         this.form.page.total = parseInt(e.data.data.total)
+         this.loading = false
+-      })
+-      // 根据专业获取班级
+-      getProfessionWithGrade().then(response => {
+-        this.professions = response.data.data
+-        for (let i = 0; i < this.professions.length; i++) {
+-          if (this.professions[i].id === this.form.professionId) {
+-            this.classInfo = this.professions[i].gradeList
+-          }
+-        }
+       })
+     },
+     singleDelete(id) {
+@@ -386,8 +310,7 @@
+     resetForm() {
+       this.$refs.form.resetFields()
+       this.form.professionId = ''
+-      this.classInfo = []
+-      this.getList()
++      this.search()
+     },
+     // 修改学生信息
+     editStudent(id) {
+@@ -436,12 +359,6 @@
+         })
+       })
+     },
+-    // 获取年级
+-    getGrades() {
+-      fetchGrades().then(e => {
+-        this.grades = e.data.data
+-      })
+-    },
+ 
+     createReport(ids) {
+       createReport(ids).then(e => {
+--- a/managerWeb/src/views/basicInformation/student/components/Student.vue
++++ b/managerWeb/src/views/basicInformation/student/components/Student.vue
+@@ -6,18 +6,6 @@
+                 </el-option>
+             </el-select>
+         </el-form-item>
+-        <el-form-item prop="gradeId"  label="选择班级:" :rules=" [{ required: true, message: '请选择班级', trigger: 'change' } ]" >
+-            <el-select v-model="entity.gradeId" :disabled="isDisabled" clearable filterable placeholder="请选择">
+-              <el-option  v-for="(item,index) in classInfo"  :key="index" :label="item.name" :value="item.id">
+-            </el-option>
+-            </el-select>
+-        </el-form-item>
+-        <!-- <el-form-item prop="year"  label="年级:" :rules=" { required: true, message: '请选择年级', trigger: 'change' } " >
+-            <el-select v-model="entity.year" clearable filterable placeholder="请选择">
+-              <el-option  v-for="(item,index) in grades"  :key="index" :label="item.name" :value="item.code">
+-              </el-option>
+-            </el-select>
+-        </el-form-item> -->
+         <el-form-item prop="name"  label="学生姓名:" :rules="[ { required: true, message: '请填写学生姓名', trigger: 'blur' },
+             { min: 1, max: 20, message: '长度在 1 到 20 个字符', trigger: ['blur', 'change'] }]" >
+             <el-input v-model="entity.name" placeholder="请填写学生姓名"></el-input>
+@@ -42,8 +30,7 @@
+          <el-form-item prop="politics"  label="政治面貌:">
+             <el-input v-model="entity.politics" placeholder="请填写政治面貌"></el-input>
+         </el-form-item>
+-        <el-form-item prop="idnumber"  label="身份证号:" :rules="[ {required: true, message: '请填写证件号码', trigger: 'blur' },
+-                   {pattern: /(^[1-9]\d{5}(18|19|([23]\d))\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$)|(^[1-9]\d{5}\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{2}$)/, message: '证件号码格式有误！', trigger: 'blur'}
++        <el-form-item prop="idnumber"  label="身份证号:" :rules="[ {pattern: /(^[1-9]\d{5}(18|19|([23]\d))\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$)|(^[1-9]\d{5}\d{2}((0[1-9])|(10|11|12))(([0-2][1-9])|10|20|30|31)\d{2}$)/, message: '证件号码格式有误！', trigger: 'blur'}
+                    ]"   >
+             <el-input v-model="entity.idnumber" placeholder="请填写学生身份证号"></el-input>
+         </el-form-item>
+@@ -57,12 +44,12 @@
+             <el-option v-for="(item,index) in EducationLevel" :key="index" :label="item.education" :value="item.education" ></el-option>
+           </el-select>
+         </el-form-item> -->
+-        <el-form-item prop="email"  label="电子邮件:" :rules="[{validator:validateEmail(entity.email,'邮箱格式不正确')},{ required: true, message: '请填写邮箱', trigger: 'change' }]" >
++        <el-form-item prop="email"  label="电子邮件:" :rules="[{validator:validateEmail(entity.email,'邮箱格式不正确')}]" >
+             <el-input v-model="entity.email" placeholder="请填写电子邮件"></el-input>
+             <el-tag v-if="entity.email!=='' && entity.emailConfirmed">已绑定</el-tag>
+             <el-tag v-if="entity.email!=='' &&entity.email!=null && !entity.emailConfirmed">未绑定</el-tag>
+         </el-form-item>
+-        <el-form-item prop="contact"  label="手机号码:"  :rules="[{validator:checkPhone(entity.contact,'手机号格式不正确')},{ required: true, message: '请填写手机号', trigger: 'change' }]" >
++        <el-form-item prop="contact"  label="手机号码:"  :rules="[{validator:checkPhone(entity.contact,'手机号格式不正确')}]" >
+             <el-input v-model="entity.contact" placeholder="请填写联系方式"></el-input>
+             <el-tag v-if="entity.contact!=='' && entity.phoneNumberConfirmed">已绑定</el-tag>
+             <el-tag v-if="entity.contact!=='' &&entity.contact!=null && !entity.phoneNumberConfirmed">未绑定</el-tag>
+@@ -93,19 +80,16 @@
+ import {
+    getStudent,
+    remoteValid,
+-   fetchGrades,
+-   getProfessionWithGrade
++   getAllProfession
+ } from '@/api/base/student'
+ export default {
+    mixins: [form],
+    props: ['eid', 'isEdit', 'professionid', 'gcid', 'flag'],
+    data() {
+      return {
+-       grades: [], // 年级
+        classStatus: [], // 在校状态
+        limits: [], // 学制
+        professionList: [], // 所有专业
+-       classInfo: [], // 所有班级
+        isDisabled: false,
+        // 专业
+        professions: {
+@@ -138,31 +122,11 @@
+    created() {
+      if (this.flag) {
+        this.$set(this.entity, 'professionId', this.professionid)
+-       this.$set(this.entity, 'gradeId', this.gcid)
+        this.isDisabled = true
+      }
+-     this.getProfessionWithGrade()
+-   },
+-   // 监测院系是否改变，并实时更新专业;监测专业是否改变，并实时更新班级
+-   watch: {
+-     newProfession(val, oldVal) {
+-       if (val) {
+-         getProfessionWithGrade().then(response => {
+-           this.professionList = response.data.data
+-           for (let i = 0; i < this.professionList.length; i++) {
+-             if (this.professionList[i].id === this.entity.professionId) {
+-               this.classInfo = this.professionList[i].gradeList
+-             }
+-           }
+-         })
+-       }
+-     }
+-   },
+-   // 监测院系是否改变，返回院系的Id;监测专业是否改变，返回专业的Id
+-   computed: {
+-     newProfession() {
+-       return this.entity.professionId
+-     }
++     getAllProfession().then(response => {
++       this.professionList = response.data.data
++     })
+    },
+    methods: {
+      // 是否显示学生弹窗
+@@ -171,9 +135,6 @@
+      },
+      // 判断是否为修改学生状态
+      load() {
+-       if (this.grades.length === 0) {
+-         this.getGrades()
+-       }
+        if (this.isEdit && this.eid) {
+          getStudent(this.eid).then(e => {
+            this.entity = e.data.data
+@@ -182,7 +143,7 @@
+      },
+      checkPhone(phone, msg) {
+        return (rule, value, callback) => {
+-         if (!(/^1[34578]\d{9}$/.test(phone))) {
++         if (phone && !(/^1[3-9]\d{9}$/.test(phone))) {
+            callback(new Error(msg))
+          } else {
+            callback()
+@@ -192,7 +153,7 @@
+      validateEmail(email, msg) {
+        const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+        return (rule, value, callback) => {
+-         if (re.test(email)) {
++         if (!email || re.test(email)) {
+            callback()
+          } else {
+            callback(new Error(msg))
+@@ -218,23 +179,6 @@
+            }
+          })
+        }
+-     },
+-     // 根据专业获取班级
+-     getProfessionWithGrade() {
+-       getProfessionWithGrade().then(response => {
+-         this.professionList = response.data.data
+-         for (let i = 0; i < this.professionList.length; i++) {
+-           if (this.professionList[i].id === this.entity.professionId) {
+-             this.classInfo = this.professionList[i].gradeList
+-           }
+-         }
+-       })
+-     },
+-     // 获取年级
+-     getGrades() {
+-       fetchGrades().then(e => {
+-         this.grades = e.data.data
+-       })
+      }
+    }
+ }
+--- a/managerWeb/src/views/basicInformation/profession/index.vue
++++ b/managerWeb/src/views/basicInformation/profession/index.vue
+@@ -47,18 +47,8 @@
+               >
+             </el-table-column>
+              <el-table-column
+-
+-              label="下设班级"
+-              align="center"
+-              show-overflow-tooltip>
+-              <template slot-scope="scope">
+-              <!-- <router-link style="color:#409EFF;" :to="'/basicInformation/class?professionId='+scope.row.id">查看</router-link> -->
+-              <el-button type="text" size="small" @click="onClass(scope.row)">查看</el-button>
+-              </template>
+-            </el-table-column>
+-             <el-table-column
+               prop="studentId"
+-              label="下辖学生"
++              label="专业学生"
+               align="center"
+               show-overflow-tooltip>
+                <template slot-scope="scope">
+@@ -149,9 +139,6 @@
+         this.loading = false
+       })
+     },
+-    onClass(row) {
+-      this.$router.push({ path: '/basicInformation/class', query: { professionId: row.id }})
+-    },
+     onStudent(row) {
+       this.$router.push({ path: '/basicInformation/student/index', query: { professionId: row.id }})
+     },
+@@ -212,7 +199,7 @@
+           } else {
+             this.$message({
+               type: 'error',
+-              message: '删除失败[本专业已创建班级]！'
++              message: '删除失败[该专业仍有关联资料]！'
+             })
+           }
+         })
+--- a/managerWeb/src/router/index.js
++++ b/managerWeb/src/router/index.js
+@@ -142,35 +142,14 @@
+       }, // 专业
+       {
+         path: 'class',
+-        component: _import('layout/router'),
+-        name: 'class',
+-        redirect: '/basicInformation/class/index',
+-        meta: {
+-          title: 'class',
+-          permissions: ['student']
+-        },
+-        children: [{
+-          path: 'index',
+-          component: _import('basicInformation/class/index'),
+-          name: 'class',
+-          hidden: true,
+-          meta: {
+-            title: 'class',
+-            noCache: true
+-          }
+-        },
+-        {
+-          path: 'classDetail/:professionId/:classId',
+-          component: _import('basicInformation/class/detail'),
+-          name: 'classDetail',
+-          meta: {
+-            title: 'classDetail',
+-            noCache: true
+-          },
+-          hidden: true
+-        } // 我的班课详情
+-        ]
+-      }, // 班级
++        hidden: true,
++        redirect: '/basicInformation/profession'
++      },
++      {
++        path: 'class/*',
++        hidden: true,
++        redirect: '/basicInformation/profession'
++      },
+       {
+         path: 'student',
+         component: _import('layout/router'),
+--- a/managerWeb/src/views/basicInformation/student/importDataDetail.vue
++++ b/managerWeb/src/views/basicInformation/student/importDataDetail.vue
+@@ -29,8 +29,6 @@
+         <el-table-column prop="sex" label="性别" align="center">
+         </el-table-column>
+         <el-table-column prop="professionName" label="专业名称" align="center">
+-        </el-table-column>
+-        <el-table-column prop="gradeName" label="班级" align="center">
+         </el-table-column>
+         <el-table-column prop="email" label="邮箱" align="center">
+         </el-table-column>
+--- a/managerWeb/src/views/coursemanage/teacher/components/studyDetail.vue
++++ b/managerWeb/src/views/coursemanage/teacher/components/studyDetail.vue
+@@ -35,8 +35,8 @@
+            label="姓名">
+          </el-table-column>
+           <el-table-column
+-           prop="student.grade.name"
+-           label="班级">
++           prop="student.profession.name"
++           label="专业">
+          </el-table-column>
+            <el-table-column
+            prop="courseGroup.name"
+--- a/studentWeb/src/store/modules/user.js
++++ b/studentWeb/src/store/modules/user.js
+@@ -9,7 +9,7 @@
+     code: '',
+     name: '',
+     avatar: '',
+-    className: '',
++    professionName: '',
+     introduction: '',
+     roles: [],
+     setting: {
+@@ -73,8 +73,8 @@
+     SET_LOGIN(state, value) {
+       state.login = value
+     },
+-    SET_CLASSNAME(state, value) {
+-      state.className = value
++    SET_PROFESSION_NAME(state, value) {
++      state.professionName = value
+     }
+   },
+ 
+@@ -122,7 +122,7 @@
+           commit('SET_INTRODUCTION', data.introduction)
+           commit('SET_SCHOOLNAME', data.schoolName)
+           commit('SET_EXTRAUSERINFO', true)
+-          commit('SET_CLASSNAME', data.className)
++          commit('SET_PROFESSION_NAME', data.professionName || '')
+           resolve(response)
+         }).catch(error => {
+           reject(error)
+--- a/studentWeb/src/store/getters.js
++++ b/studentWeb/src/store/getters.js
+@@ -20,6 +20,6 @@
+   permissions: state => state.user.permissions,
+   login: state => state.user.login,
+   unitStarScore: state => state.training.unitStarScore,
+-  className: state => state.user.className
++  professionName: state => state.user.professionName
+ }
+ export default getters
+--- a/studentWeb/src/views/mycourse/components/userinfo.vue
++++ b/studentWeb/src/views/mycourse/components/userinfo.vue
+@@ -9,7 +9,7 @@
+         <div class="userstar">
+           <user-star :imgsize="14" :showToolTip="false"></user-star>
+         </div>
+-        <div class="grad">{{className}}</div>
++        <div class="grad">{{professionName}}</div>
+         <div></div>
+     </div>
+ </template>
+@@ -27,7 +27,7 @@
+       'name',
+       'avatar',
+       'unitStarScore',
+-      'className'
++      'professionName'
+     ])
+   },
+   data() {
+--- a/studentWeb/src/views/personinfo/userinfo.vue
++++ b/studentWeb/src/views/personinfo/userinfo.vue
+@@ -25,10 +25,6 @@
+         <el-row :gutter="20">
+              <el-col :span="2"><div class="f_label">专业:</div></el-col>
+             <el-col :span="10"><div class="f_value">{{userInfo.professionName}}&nbsp;</div></el-col>
+-        </el-row>
+-        <el-row :gutter="20">
+-            <el-col :span="2"><div class="f_label">班级:</div></el-col>
+-            <el-col :span="10"><div class="f_value">{{userInfo.className}}&nbsp;</div></el-col>
+         </el-row>
+         <el-row :gutter="20">
+             <el-col :span="2">
+--- a/managerWeb/src/views/coursemanage/exercise/joininfo.vue
++++ b/managerWeb/src/views/coursemanage/exercise/joininfo.vue
+@@ -2,16 +2,10 @@
+   <div class="maincontent">
+     <div class="condition-container clearfix mg0">
+       <el-form :inline="true" ref="form" :model="form" style="width:70%;" class="demo-form-inline pull-left">
+-        <el-form-item label="年级:" prop="year">
+-            <el-select v-model="form.year" @change="changeYear" placeholder="请选择">
+-                <el-option  v-for="(item,index) in grades" :key="index" :label="item.name"  :value="item.code">
+-                </el-option>
+-            </el-select>
+-        </el-form-item>
+-        <el-form-item label="班级:" prop="gradeId">
+-            <el-select v-model="form.gradeId" placeholder="请选择">
+-              <el-option  v-for="(item,index) in classInfo" :key="index" :label="item.name"  :value="item.id"></el-option>
+-            </el-select>
++        <el-form-item label="专业:" prop="professionId">
++          <el-select v-model="form.professionId" clearable filterable placeholder="全部专业">
++            <el-option v-for="major in professions" :key="major.id" :label="major.name" :value="major.id"></el-option>
++          </el-select>
+         </el-form-item>
+         <el-form-item prop="search">
+           <el-input v-model="form.search" placeholder="请输入学号、姓名等"></el-input>
+@@ -28,7 +22,7 @@
+     <div class="table-container">
+       <el-table :data="gridData"  v-loading='loading'>
+         <el-table-column type="index" label="序号" align="center"></el-table-column>
+-        <el-table-column label="班级" prop="grade.name"></el-table-column>
++        <el-table-column label="专业" prop="student.profession.name"></el-table-column>
+         <el-table-column label="学号" prop="student.code"></el-table-column>
+         <el-table-column label="姓名" prop="student.name"></el-table-column>
+         <el-table-column label="实验名称" prop="exercise.name"></el-table-column>
+@@ -60,9 +54,7 @@
+ import quite from './components/preview/quite'
+ import page from '@/components/page'
+ import { pageByExerciseId } from '@/api/coursemanage/exercisejoin'
+-import {
+-  fetchGrades, getClassByYear
+-} from '@/api/base/student'
++import { getAllProfession } from '@/api/base/student'
+ 
+ export default {
+   components: { page, quite },
+@@ -75,15 +67,12 @@
+           pageCount: 10,
+           total: 0
+         },
+-        gradeId: undefined,
++        professionId: undefined,
+         search: undefined,
+         orderBy: 'creation_time desc'
+       },
+       loading: false,
+-      // 所有年级
+-      grades: [],
+-      // 所有班级
+-      classInfo: [],
++      professions: [],
+       gridData: [],
+       multipleSelection: []
+     }
+@@ -96,15 +85,16 @@
+   },
+   methods: {
+     init() {
+-      // 获取年级
+-      fetchGrades().then(e => {
+-        this.grades = e.data.data
++      getAllProfession().then(e => {
++        this.professions = e.data.data
+       })
+     },
+     search() { // 搜索
++      this.form.page.current = 1
+       this.bindData()
+     },
+     reset() { // 重置
++      this.form.page.current = 1
+       this.$refs['form'].resetFields()
+       this.bindData()
+     },
+@@ -118,12 +108,6 @@
+     },
+     callback() {
+       this.$router.go(-1)
+-    },
+-    changeYear() {
+-      this.form.gradeId = undefined
+-      getClassByYear(this.form.year).then(e => {
+-        this.classInfo = e.data.data
+-      })
+     },
+     // 数据绑定
+     bindData() {
+--- a/managerWeb/src/views/coursemanage/pathmanage/study.vue
++++ b/managerWeb/src/views/coursemanage/pathmanage/study.vue
+@@ -3,16 +3,10 @@
+   <div class="maincontent-top" > <span class="nav">累计加入学习路径人数： {{sum}} 人</span></div>
+     <div  class="container" >
+       <el-form :inline="true" ref="form" :model="form" style="width:70%;" class="demo-form-inline pull-left">
+-        <el-form-item label="年级:" prop="year">
+-            <el-select v-model="form.year" @change="changeYear" placeholder="请选择">
+-                <el-option  v-for="(item,index) in grades" :key="index" :label="item.name"  :value="item.code">
+-                </el-option>
+-            </el-select>
+-        </el-form-item>
+-        <el-form-item label="班级:" prop="gradeId">
+-            <el-select v-model="form.gradeId" placeholder="请选择">
+-              <el-option  v-for="(item,index) in classInfo" :key="index" :label="item.name"  :value="item.id"></el-option>
+-            </el-select>
++        <el-form-item label="专业:" prop="professionId">
++          <el-select v-model="form.professionId" clearable filterable placeholder="全部专业">
++            <el-option v-for="major in professions" :key="major.id" :label="major.name" :value="major.id"></el-option>
++          </el-select>
+         </el-form-item>
+         <el-form-item prop="search">
+           <el-input v-model="form.search" placeholder="请输入学号、姓名等"></el-input>
+@@ -28,7 +22,7 @@
+      <div class="table-container">
+       <el-table :data="gridData"  v-loading='loading'>
+         <el-table-column type="index" label="序号" align="center"></el-table-column>
+-        <el-table-column label="班级" prop="gradename" align="center"></el-table-column>
++        <el-table-column label="专业" prop="professionName" align="center"></el-table-column>
+         <el-table-column label="学号" prop="code" align="center"></el-table-column>
+         <el-table-column label="姓名" prop="name" align="center"></el-table-column>
+         <el-table-column label="学习进度" prop="studynum" align="center">
+@@ -60,9 +54,7 @@
+  */
+ import page from '@/components/page'
+ import { findPage, personcount, studycount } from '@/api/coursemanage/pathmanage'
+-import {
+-  fetchGrades, getClassByYear
+-} from '@/api/base/student'
++import { getAllProfession } from '@/api/base/student'
+ 
+ export default {
+   components: { page },
+@@ -74,16 +66,14 @@
+           pageCount: 10,
+           total: 0
+         },
+-        year: '',
+-        gradeId: undefined,
++        professionId: undefined,
+         search: undefined,
+         orderBy: 'creation_time desc'
+       },
+       sum: '', // 总人数
+       num: '', // 总课数
+       loading: false,
+-      grades: [], // 所有年级
+-      classInfo: [], // 所有班级
++      professions: [],
+       gridData: [],
+       multipleSelection: []
+     }
+@@ -102,26 +92,21 @@
+   },
+   methods: {
+     init() {
+-      // 获取年级
+-      fetchGrades().then(e => {
+-        this.grades = e.data.data
++      getAllProfession().then(e => {
++        this.professions = e.data.data
+       })
+     },
+     search() { // 搜索
++      this.form.page.current = 1
+       this.bindData()
+     },
+     reset() { // 重置
++      this.form.page.current = 1
+       this.$refs['form'].resetFields()
+       this.bindData()
+     },
+     callback() {
+       this.$router.push({ name: 'manageindex' })
+-    },
+-    changeYear() {
+-      this.form.gradeId = undefined
+-      getClassByYear(this.form.year).then(e => {
+-        this.classInfo = e.data.data
+-      })
+     },
+     // 数据绑定
+     bindData() {
+--- a/managerWeb/src/views/basicInformation/student/index.vue
++++ b/managerWeb/src/views/basicInformation/student/index.vue
+@@ -270,7 +270,7 @@
+           } else {
+             this.$message({
+               type: 'error',
+-              message: '对应班级下还有学生数据，删除失败！'
++              message: '删除学生失败，请刷新后重试。'
+             })
+           }
+         })
+--- a/managerWeb/src/views/basicInformation/profession/index.vue
++++ b/managerWeb/src/views/basicInformation/profession/index.vue
+@@ -232,7 +232,7 @@
+             this.$sucmsg('删除成功')
+             this.getList()
+           } else {
+-            this.$errmsg('删除失败[某专业已创建班级]！')
++            this.$errmsg('删除失败[所选专业仍有关联资料]！')
+           }
+         })
+       })
+--- a/managerWeb/src/views/basicInformation/student/detailStudent.vue
++++ b/managerWeb/src/views/basicInformation/student/detailStudent.vue
+@@ -16,6 +16,7 @@
+               <img class="icon" v-for="(imgLevel, index) in ScoreToList(personScore)" :key="index"  :src="computeImgUrl(imgLevel)">
+              </span> <!-- <img class="icon" v-for="(imgLevel, index) in [3, 3, 3, 2, 2, 2, 1, 1, 1]" :key="index" :src="computeImgUrl(imgLevel)" alt=""> -->
+             </div>
++            <div v-if="professionName">{{professionName}}</div>
+             <div class="jointime">{{userinfo.creationTime}} 加入实训系统</div>
+           </div>
+         </div>
+@@ -64,6 +65,7 @@
+     return {
+       avatar: '',
+       userid: '',
++      professionName: '',
+       personScore: '', // 积分
+       stduentId: this.$route.params.id,
+       // userid: this.$router.params.id,
+@@ -83,6 +85,7 @@
+     init() {
+       // 根据学生id获取学生信息
+       getStudent(this.stduentId).then(e => {
++        this.professionName = (e.data.data.profession || {}).name
+         this.userid = e.data.data.userId
+         getstudentPersonScore(this.userid).then(e => {
+           this.personScore = e.data.data.scoreAll
+--- a/managerWeb/src/views/basicInformation/student/importData.vue
++++ b/managerWeb/src/views/basicInformation/student/importData.vue
+@@ -21,8 +21,8 @@
+         <tr>
+           <td>导入功能说明</td>
+           <td>
+-            <p>1.请先下载院系导入模板</p>
+-            <p>2.根据模板内容样式填写账号相关信息</p>
++            <p>1.请先下载学生导入模板</p>
++            <p>2.填写学号、姓名、专业和性别，专业名称须与系统一致</p>
+             <p>3.选择要导入的账号文件，点击导入</p>
+           </td>
+         </tr>

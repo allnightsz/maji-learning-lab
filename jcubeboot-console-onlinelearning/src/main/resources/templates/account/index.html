@@ -1,0 +1,183 @@
+
+
+@var htmlPart = {
+<div class="top_manage_info">
+    <div class="top_info">
+        <div class="user_info">
+            <div class="user_info_img">
+                <div class="cover_img" id="upload" data-toggle="tooltip" title="点我修改图像">
+                    <img id="avatar" class="portrait" src="$[avatar]">
+                </div>
+
+            </div>
+            <div class="user_info_text">
+                <p class="p_nickname">
+                    <span class="nickname">{{##name}}</span>$.post(
+                </p>
+                <div class="data_info">
+                    <p class="app_info data_item"><b id="app-amount">{{##shopList.length}}</b>微商城</p>
+
+                </div>
+            </div>
+            <!--<div class="customer-service-version">-->
+                <!--<div>-->
+                    <!--<span class="current-version">当前版本:</span><span>-->
+                                    <!--<a href="/vip/" style="color: #303445;"><lable class="user_lable">-->
+                                        <!--体验版</lable></a></span>-->
+                <!--</div>-->
+                <!--<div class="customer-service-operation">-->
+                    <!--升级后可使用：电商功能、多商家、外卖等                             </div>-->
+                <!--<a href="/vip/" target="_blank">-->
+                    <!--<div class="to-upgrade">去升级</div>-->
+                <!--</a>-->
+            <!--</div>-->
+        </div>
+        <div class="block-tip">
+            <div class="customer-service-icon">
+                <img src="/static/images/customer-service-icon.png" alt="">
+                <div class="customer-service-icon-text">
+                    <div class="customer-service-copy">客服</div>
+                    <div class="customer-service-text-copy">功能咨询、操作答疑等</div>
+                </div>
+            </div>
+            <a href="#" class="customer-service-a" target="_blank">
+                <div class="exclusive-customer-service-copy">
+                    在线客服</div>
+            </a>
+            <div style="color: #303445;float: left; margin-top: 5px;">客服电话 ：0371-61875788</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="my-app-wrap">
+    <ul class="app-container no-more" id="app-container" >
+        <li class="add" is-vip="0">
+            <a href="/myshop/templatelist">
+                <img src="/static/images/add_new.svg" alt="">
+                <p>创建微商城</p>
+            </a>
+        </li>
+        <li class="info" ms-for="($index,item) in ##shopList" >
+            <div class="info-top">
+                <div class="tool-show" style="display: none;">
+                    <div class="menu_bar">
+                               <span class="qrcode">
+                                <span class="share_code">扫码分享</span></span>
+                        <span class="share">
+                              <span class="share_link" style="display: none;">查看链接</span></span>
+                        <span class="transfer">
+                                <span class="transfer_app">转让应用</span></span>
+                        <span class="copy">
+                                <span class="copy_app">复制小程序</span></span>
+                        <!--<span class="isoffline" data-id="6EeCKMg4Gm"><svg class=""><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="/zhichi_frontend/static/pc/index/symbol-svg/symbol-btn.svg#icon-sell" ></use></svg><span class="offline">出售</span></span>-->
+                        <span class="delete">
+                                <span class="delete_app">删除应用</span></span>
+                    </div>
+                    <div class="qrcode_div">
+                        <img src="#" />
+                    </div>
+                    <div class="share_div" style="display: none;">
+                        <input id="sharelink0" class="sharelink" type="text" value="" />
+                        <div class="copy_link">
+                            复制
+                        </div>
+                        <div class="truecopy"></div>
+                    </div>
+                </div>
+                <img class="info-pic" ms-attr="{src: ##item.logo}" />
+            </div>
+            <div class="info-bottom">
+                             <span class="put-in-front">
+                              </span>
+                <a href="/management/overview?appid=6EeCKMg4Gm" target="_blank"><p class="app_name">{{item.name}}</p></a>
+                <p class="info-title"><label class="detail">{{item.creationTime | date("yyyy-MM-dd")}}</label>
+                    <label class="viewCou"><span class="prev_count">
+                                </span>{{item.pervCount}}</label></p>
+            </div>
+            <div class="btn_bar">
+                <span><a class="massage_btn" target="_blank" ms-attr="{href:'/manager/?appid='+ item.id}">管理</a></span>
+                <span><a class="prev_btn" target="_blank" ms-attr="{href:'/myshop/preview?path=/h5/?appid='+ item.id}">预览</a></span>
+                <span><a class="prev_btn" target="_blank" ms-click="del(item.id)">删除</a></span>
+            </div>
+        </li>
+    </ul>
+</div>
+@};
+@ var userName= shiro.getUser().name!;
+@var jsPart={
+<script type="text/javascript" src="/static/script/avalon.js"></script>
+<script>
+
+    var vm = avalon.define({
+        $id: "myapp",
+        name: "$[userName]",
+        shopList:[],
+        getShopList:function () {
+            $.ajax(
+                {
+                    url: "/myshop/list",
+                    success: function(response){
+                        //console.log(data);
+                        if(response.success)
+                        {
+                            vm.shopList=response.data;
+                        }
+                    }
+                });
+        },
+        del:function(id){
+            layer.confirm('确定删除吗？', {
+                offset:'c',
+                btn: ['确定','取消'] //按钮
+            },function(){
+                $.ajax({
+                    url: "/myshop/delshop?shopId="+id,
+                    type:'post',
+                    success:function(data){
+                        if(data){
+                            layer.msg('删除成功');
+                            vm.getShopList()
+                        }
+                    }
+                })
+            },function(){
+
+            })
+        }
+    })
+    vm.$watch('onReady', function(){
+        //初始化方法
+        console.log("vm onReady");
+        vm.getShopList();
+    })
+</script>
+<script type="text/javascript" src="/static/script/layer/layer.js"></script>
+<script type="text/javascript" src="/static/script/layui/layui.js"></script>
+<script>
+    layui.use('upload', function(){
+        var upload = layui.upload;
+        var uploadInst = upload.render({
+            elem: '#upload'
+            ,url: '/AppFile/file/upload2/'
+            ,done: function(res){
+
+                $.ajax({
+                    url:'/account/changehead?path='+res.data,
+                    method:'post',
+                    success:function(){
+                        $('#avatar').attr("src",res.data)
+                        $('#layoutpic').attr("src",res.data)
+                        layer.msg('修改成功');
+                    },
+                    error:function(){
+
+                    }
+
+                })
+            }
+        });
+    })
+</script>
+@};
+@include("/inc/layout.html",{title:"我的店铺",jsSection:jsPart,htmlSection:htmlPart,headSection:null}){};

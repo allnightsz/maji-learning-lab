@@ -1,0 +1,658 @@
+--- a/src/api/assignmentmanage/assgin.js
++++ b/src/api/assignmentmanage/assgin.js
+@@ -5,6 +5,10 @@
+  * @since 2025/3/19
+  */
+ import request from '@/utils/request'
++
++export function getAssignmentProfessions() {
++  return request({ url: '/assignment/professions', method: 'get' })
++}
+ 
+ /**
+  * @method
+@@ -159,15 +163,12 @@
+  * @param {number} getAssignmentSubmitId
+  * @description 通过作业提交ID查看学生作业已提交总人数以及最值评分
+  */
+-export function getAssignmentSubmit(assignmentid, courseid, gradeid, groupid) {
++export function getAssignmentSubmit(assignmentid) {
+   return request({
+     url: '/assignmentsubmit/getCountByAssignmentId',
+     method: 'post',
+     params: {
+-      assignmentid,
+-      courseid,
+-      gradeid,
+-      groupid
++      assignmentid
+     }
+ 
+   })
+--- a/src/views/assignmentmanage/assign/assignmentDetail.vue
++++ b/src/views/assignmentmanage/assign/assignmentDetail.vue
+@@ -12,7 +12,7 @@
+                      <el-col :span="5"><div class="grid-content bg-purple"> <div class = 'course_title'><span class="nav-number" >最低分&nbsp;&nbsp;{{listMistakeSum.minnumber}}</span></div></div></el-col>
+                       </el-row>
+               </div>
+-              <div class = 'course_content'>
++              <div class = 'course_content' v-if="coursedata.professionName">面向专业：{{ coursedata.professionName }}
+               </div>
+             </div>
+           </el-col>
+@@ -54,9 +54,6 @@
+    data() {
+      return {
+        assignmentId: this.$route.query.assignmentId,
+-       courseID: this.$route.query.courseid,
+-       gradeID: this.$route.query.gradeid,
+-       groupID: this.$route.query.groupid,
+        activeName: 'first',
+        coursedata: {},
+        listMistakeSum: []
+@@ -88,7 +85,7 @@
+      },
+      // 提交数量
+      headcount() {
+-       getAssignmentSubmit(this.assignmentId, this.courseID, this.gradeID, this.groupID).then(response => {
++       getAssignmentSubmit(this.assignmentId).then(response => {
+          this.loading = false
+          const data = response.data.data
+          this.listMistakeSum = data
+--- a/src/views/assignmentmanage/assign/components/assign.vue
++++ b/src/views/assignmentmanage/assign/components/assign.vue
+@@ -6,22 +6,16 @@
+                 </el-option>
+             </el-select>
+             </el-form-item>
+-             <el-form-item  label="集体类型:" prop="teamCategory" :rules="[{required:true,message:'集体类型不能为空'}]">
++             <el-form-item  label="布置范围:" prop="teamCategory" :rules="[{required:true,message:'布置范围不能为空'}]">
+             <el-select v-model="entity.teamCategory" placeholder="请选择" @change="changeteamCategory">
+                 <el-option  v-for="(item,index) in teamCategorys" :key="index" :label="item.name"  :value="item.id">
+                 </el-option>
+             </el-select>
+         </el-form-item>
+          <div v-if="entity.teamCategory===1">
+-            <el-form-item label="学年:" prop="year" :rules="[{required:true,message:'学年不能为空'}]">
+-            <el-select v-model="entity.year" placeholder="请选择" @change="changeYear">
+-                <el-option  v-for="(item,index) in List.grades" :key="index" :label="item.name"  :value="item.code">
+-                </el-option>
+-            </el-select>
+-        </el-form-item>
+-        <el-form-item label="班级:" prop="gradeId" :rules="[{required:true,message:'班级不能为空'}]">
+-            <el-select v-model="entity.gradeId" placeholder="请选择">
+-              <el-option  v-for="(item,index) in List.classInfo" :key="index" :label="item.name"  :value="item.id"></el-option>
++        <el-form-item label="专业:" prop="professionId" :rules="[{required:true,message:'专业不能为空'}]">
++            <el-select v-model="entity.professionId" placeholder="请选择">
++              <el-option  v-for="(item,index) in List.professions" :key="index" :label="item.name"  :value="item.id"></el-option>
+             </el-select>
+             </el-form-item>
+          </div>
+@@ -60,9 +54,6 @@
+ import {
+   fetchOne, remoteValid
+ } from '@/api/assignmentmanage/assgin'
+-import {
+-  getClassByYear
+-} from '@/api/base/student'
+ import { getGroup } from '@/api/coursemanage/course'
+ export default {
+   components: {
+@@ -72,15 +63,15 @@
+   data() {
+     return {
+       entity: {
+-        year: '',
+-        gradeId: '',
++        teamCategory: 1,
++        professionId: '',
+         courseId: ''
+       },
+       visiable: false,
+       teamCategorys: [
+         {
+           id: 1,
+-          name: '班级'
++          name: '专业'
+         },
+         {
+           id: 2,
+@@ -106,9 +97,6 @@
+           fetchOne(this.eid).then(e => {
+             this.entity = e.data.data
+             // this.entity.courseId = e.data.data.courseId
+-            getClassByYear(this.entity.year).then(e => {
+-              this.List.classInfo = e.data.data
+-            })
+           })
+         } else {
+           this.entity.summary = ''
+@@ -123,13 +111,6 @@
+     // },
+     wangeditorReset() {
+       this.$refs.wangeditor.reset()
+-    },
+-    // 改变学年
+-    changeYear() {
+-      this.entity.gradeId = undefined
+-      getClassByYear(this.entity.year).then(e => {
+-        this.List.classInfo = e.data.data
+-      })
+     },
+     changeteamCategory() {
+       if (this.entity.teamCategory === 2) {
+--- a/src/views/assignmentmanage/assign/index.vue
++++ b/src/views/assignmentmanage/assign/index.vue
+@@ -2,21 +2,15 @@
+ <div class="maincontent student-page">
+       <div class="grid-content">
+           <el-form :inline="true" :model="form" ref="form" class="demo-form-inline">
+-             <el-form-item label="作业类型:" prop="team_category">
++             <el-form-item label="布置范围:" prop="team_category">
+             <el-select v-model="form.team_category" clearable  placeholder="请选择">
+                 <el-option  v-for="(item,index) in List.teams" :key="index" :label="item.name"  :value="item.value">
+                 </el-option>
+             </el-select>
+         </el-form-item>
+-           <el-form-item label="年级:" prop="year">
+-            <el-select v-model="form.year" clearable @change="changeYear" placeholder="请选择">
+-                <el-option  v-for="(item,index) in List.grades" :key="index" :label="item.name"  :value="item.code">
+-                </el-option>
+-            </el-select>
+-        </el-form-item>
+-        <el-form-item label="班级:" prop="gradeId">
+-            <el-select v-model="form.gradeId" clearable placeholder="请选择">
+-              <el-option  v-for="(item,index) in List.classInfo" :key="index" :label="item.name"  :value="item.id"></el-option>
++        <el-form-item label="专业:" prop="professionId" fname="profession_id">
++            <el-select v-model="form.professionId" clearable placeholder="请选择">
++              <el-option  v-for="(item,index) in List.professions" :key="index" :label="item.name"  :value="item.id"></el-option>
+             </el-select>
+         </el-form-item>
+           <el-form-item label="所属课程:" prop="courseId">
+@@ -59,10 +53,10 @@
+   </el-table-column>
+    <el-table-column
+ 
+-      label="作业类型"
++      label="布置范围"
+       width="180">
+        <template slot-scope="scope">
+-           {{scope.row.teamCategory===1?"班级":"小组"}}
++           {{scope.row.teamCategory===1?"专业":"小组"}}
+           </template>
+     </el-table-column>
+     <el-table-column
+@@ -79,15 +73,9 @@
+ 
+     </el-table-column>
+     <el-table-column
+-      label="学年" align="center">
+-       <template slot-scope="scope">
+-           {{scope.row.grade!=null?scope.row.grade.year:"-"}}
+-          </template>
+-    </el-table-column>
+-    <el-table-column
+-     label="班级" align="center">
++     label="专业" align="center">
+         <template slot-scope="scope">
+-           {{scope.row.grade!=null?scope.row.grade.name:"-"}}
++           {{scope.row.professionName || '—'}}
+           </template>
+     </el-table-column>
+     <el-table-column
+@@ -124,11 +112,8 @@
+  * @since 2025/03/22
+  */
+ import page from '@/components/page'
+-import {
+-  fetchGrades, getClassByYear
+-} from '@/api/base/student'
+ import { getNow } from '@/api/coursemanage/course'
+-import { fetchPage, del, delnum } from '@/api/assignmentmanage/assgin'
++import { getAssignmentProfessions, fetchPage, del, delnum } from '@/api/assignmentmanage/assgin'
+ import addAssign from './addAssign'
+ import editAssign from './editAssign'
+ export default {
+@@ -146,8 +131,7 @@
+           pageCount: 10,
+           total: 0
+         },
+-        gradeId: '',
+-        year: '',
++        professionId: '',
+         courseId: '',
+         title: '',
+         team_category: '',
+@@ -157,13 +141,12 @@
+       loading: false,
+       // form 数据
+       List: {
+-        grades: '', // 所有年级
+-        classInfo: '', // 所有班级
++        professions: [], // 所有专业
+         courseList: '', // 课程列表
+         teams: [
+           {
+             value: 1,
+-            name: '班级'
++            name: '专业'
+           },
+           {
+             value: 2,
+@@ -184,9 +167,9 @@
+   },
+   methods: {
+     init() {
+-      // 获取年级
+-      fetchGrades().then(e => {
+-        this.List.grades = e.data.data
++      // 获取专业
++      getAssignmentProfessions().then(e => {
++        this.List.professions = e.data.data
+       })
+       // 获取课程信息
+       getNow().then(e => {
+@@ -217,7 +200,7 @@
+     submit(row) {
+       // this.$router.push('submit')
+       if (row.teamCategory === 1) {
+-        this.$router.push({ name: 'assignmentDetail', query: { assignmentId: row.id, courseid: row.courseId, gradeid: row.gradeId }})
++        this.$router.push({ name: 'assignmentDetail', query: { assignmentId: row.id, courseid: row.courseId, professionid: row.professionId }})
+       } else {
+         this.$router.push({ name: 'assignmentDetail', query: { assignmentId: row.id, courseid: row.courseId, groupid: row.groupId }})
+       }
+@@ -225,13 +208,6 @@
+     // 修改作业信息
+     editAssign(row) {
+       this.$refs.edit.open(row.id, row.courseId, this.List)
+-    },
+-    // 改变学年
+-    changeYear() {
+-      this.form.gradeId = undefined
+-      getClassByYear(this.form.year).then(e => {
+-        this.List.classInfo = e.data.data
+-      })
+     },
+     // 获取复选框被选中的作业数据
+ 
+--- a/src/views/assignmentmanage/assign/submit.vue
++++ b/src/views/assignmentmanage/assign/submit.vue
+@@ -53,7 +53,7 @@
+              </div>
+             </template>
+         </el-table-column>
+-        <el-table-column label="班级" prop="grade.name" align="center"></el-table-column>
++        <el-table-column label="专业" prop="student.profession.name" align="center"></el-table-column>
+         <el-table-column label="作业标题" prop="assignment.title" align="center"></el-table-column>
+          <el-table-column label="是否提交作业" prop="recommend" align="center">
+            <template slot-scope="scope">
+@@ -151,8 +151,6 @@
+       sum: '', // 总人数
+       num: '', // 总课数
+       loading: false,
+-      grades: [], // 所有年级
+-      classInfo: [], // 所有班级
+       gridData: [],
+       assignment_id: this.assignmentId,
+       multipleSelection: [],
+@@ -305,9 +303,6 @@
+       params.form = { id: assignmentId }
+       params.search = '%' + this.form.search + '%'
+       params.submit = this.form.value
+-      params.courseID = this.$route.query.courseid
+-      params.gradeID = this.$route.query.gradeid
+-      params.groupID = this.$route.query.groupid
+       if (this.form.creation_time != null) {
+         params.form.creation_time = '%' + this.form.creation_time + '%'
+       }
+--- a/src/views/coursemanage/course/courseAssignment.vue
++++ b/src/views/coursemanage/course/courseAssignment.vue
+@@ -2,21 +2,15 @@
+ <div class="maincontent student-page">
+       <div class="grid-content">
+           <el-form :inline="true" :model="form" ref="form" class="demo-form-inline">
+-               <el-form-item label="作业类型:" prop="team_category">
++               <el-form-item label="布置范围:" prop="team_category">
+             <el-select v-model="form.team_category" clearable  placeholder="请选择">
+                 <el-option  v-for="(item,index) in List.teams" :key="index" :label="item.name"  :value="item.value">
+                 </el-option>
+             </el-select>
+         </el-form-item>
+-           <el-form-item label="年级:" prop="year">
+-            <el-select v-model="form.year" @change="changeYear" clearable placeholder="请选择">
+-                <el-option  v-for="(item,index) in List.grades" :key="index" :label="item.name"  :value="item.code">
+-                </el-option>
+-            </el-select>
+-        </el-form-item>
+-        <el-form-item label="班级:" prop="gradeId">
+-            <el-select v-model="form.gradeId" clearable placeholder="请选择">
+-              <el-option  v-for="(item,index) in List.classInfo" :key="index" :label="item.name"  :value="item.id"></el-option>
++        <el-form-item label="专业:" prop="professionId" fname="profession_id">
++            <el-select v-model="form.professionId" clearable placeholder="请选择">
++              <el-option  v-for="(item,index) in List.professions" :key="index" :label="item.name"  :value="item.id"></el-option>
+             </el-select>
+         </el-form-item>
+           <!-- <el-form-item label="所属课程:" prop="courseId">
+@@ -58,10 +52,10 @@
+   </el-table-column>
+    <el-table-column
+ 
+-      label="作业类型"
++      label="布置范围"
+       width="180">
+        <template slot-scope="scope">
+-           {{scope.row.teamCategory===1?"班级":"小组"}}
++           {{scope.row.teamCategory===1?"专业":"小组"}}
+           </template>
+     </el-table-column>
+     <el-table-column
+@@ -75,12 +69,8 @@
+       width="180">
+     </el-table-column>
+     <el-table-column
+-      prop="grade.year"
+-      label="学年">
+-    </el-table-column>
+-    <el-table-column
+-      prop="grade.name"
+-      label="班级">
++      prop="professionName"
++      label="专业">
+     </el-table-column>
+     <el-table-column
+       prop="submitNumber"
+@@ -114,11 +104,8 @@
+  * @since 2025/03/22
+  */
+ import page from '@/components/page'
+-import {
+-  fetchGrades, getClassByYear
+-} from '@/api/base/student'
+ import { getNow } from '@/api/coursemanage/course'
+-import { fetchPage, del, delnum } from '@/api/assignmentmanage/assgin'
++import { getAssignmentProfessions, fetchPage, del, delnum } from '@/api/assignmentmanage/assgin'
+ // import addAssign from './addAssign'
+ // import editAssign from './editAssign'
+ export default {
+@@ -137,8 +124,7 @@
+           pageCount: 10,
+           total: 0
+         },
+-        gradeId: '',
+-        year: '',
++        professionId: '',
+         team_category: '',
+         // courseId: this.courseid,
+         title: ''
+@@ -147,13 +133,12 @@
+       loading: false,
+       // form 数据
+       List: {
+-        grades: '', // 所有年级
+-        classInfo: '', // 所有班级
++        professions: [], // 所有专业
+         courseList: '', // 课程列表
+         teams: [
+           {
+             value: 1,
+-            name: '班级'
++            name: '专业'
+           },
+           {
+             value: 2,
+@@ -174,9 +159,9 @@
+   },
+   methods: {
+     init() {
+-      // 获取年级
+-      fetchGrades().then(e => {
+-        this.List.grades = e.data.data
++      // 获取专业
++      getAssignmentProfessions().then(e => {
++        this.List.professions = e.data.data
+       })
+       // 获取课程信息
+       getNow().then(e => {
+@@ -213,13 +198,6 @@
+     // 修改作业信息
+     editAssign(id) {
+       this.$refs.edit.open(id, this.List)
+-    },
+-    // 改变学年
+-    changeYear() {
+-      this.form.gradeId = undefined
+-      getClassByYear(this.form.year).then(e => {
+-        this.List.classInfo = e.data.data
+-      })
+     },
+     // 获取复选框被选中的作业数据
+ 
+--- a/src/views/coursemanage/teacher/components/assign.vue
++++ b/src/views/coursemanage/teacher/components/assign.vue
+@@ -6,22 +6,16 @@
+                 </el-option>
+             </el-select>
+             </el-form-item>
+-            <el-form-item  label="集体类型:" prop="teamCategory" :rules="[{required:true,message:'集体类型不能为空'}]">
++            <el-form-item  label="布置范围:" prop="teamCategory" :rules="[{required:true,message:'布置范围不能为空'}]">
+             <el-select v-model="entity.teamCategory" placeholder="请选择" @change="changeteamCategory">
+                 <el-option  v-for="(item,index) in teamCategorys" :key="index" :label="item.name"  :value="item.id">
+                 </el-option>
+             </el-select>
+         </el-form-item>
+           <div v-if="entity.teamCategory===1">
+-            <el-form-item label="学年:" prop="year" :rules="[{required:true,message:'学年不能为空',trigger: 'blur'}]">
+-            <el-select v-model="entity.year" placeholder="请选择" @change="changeYear">
+-                <el-option  v-for="(item,index) in List.grades" :key="index" :label="item.name"  :value="item.code">
+-                </el-option>
+-            </el-select>
+-        </el-form-item>
+-        <el-form-item label="班级:" prop="gradeId" :rules="[{required:true,message:'班级不能为空',trigger: 'blur'}]">
+-            <el-select v-model="entity.gradeId" placeholder="请选择">
+-              <el-option  v-for="(item,index) in List.classInfo" :key="index" :label="item.name"  :value="item.id"></el-option>
++        <el-form-item label="专业:" prop="professionId" :rules="[{required:true,message:'专业不能为空',trigger: 'blur'}]">
++            <el-select v-model="entity.professionId" placeholder="请选择">
++              <el-option  v-for="(item,index) in List.professions" :key="index" :label="item.name"  :value="item.id"></el-option>
+             </el-select>
+             </el-form-item>
+          </div>
+@@ -64,9 +58,6 @@
+ import {
+   fetchOne, assignmentValidate
+ } from '@/api/assignmentmanage/assgin'
+-import {
+-  getClassByYear
+-} from '@/api/base/student'
+ export default {
+   mixins: [form],
+   props: ['eid', 'isEdit', 'List', 'id'],
+@@ -77,8 +68,8 @@
+   data() {
+     return {
+       entity: {
+-        year: '',
+-        gradeId: '',
++        teamCategory: 1,
++        professionId: '',
+         courseId: this.id
+ 
+       },
+@@ -86,7 +77,7 @@
+       teamCategorys: [
+         {
+           id: 1,
+-          name: '班级'
++          name: '专业'
+         },
+         {
+           id: 2,
+@@ -104,9 +95,6 @@
+           this.wangeditorReset()
+           fetchOne(this.eid).then(e => {
+             this.entity = e.data.data
+-            getClassByYear(this.entity.year).then(e => {
+-              this.List.classInfo = e.data.data
+-            })
+           })
+         } else {
+           this.entity.summary = ''
+@@ -129,13 +117,6 @@
+     },
+     wangeditorReset() {
+       this.$refs.wangeditor.reset()
+-    },
+-    // 改变学年
+-    changeYear() {
+-      this.entity.gradeId = undefined
+-      getClassByYear(this.entity.year).then(e => {
+-        this.List.classInfo = e.data.data
+-      })
+     },
+     // 校验专业是否重复
+     remoteValidate(name, msg) {
+--- a/src/views/coursemanage/teacher/courseAssignment.vue
++++ b/src/views/coursemanage/teacher/courseAssignment.vue
+@@ -3,21 +3,15 @@
+       <div class="grid-content">
+ 
+           <el-form :inline="true" :model="form" ref="form" class="demo-form-inline">
+-                 <el-form-item label="作业类型:" prop="team_category">
++                 <el-form-item label="布置范围:" prop="team_category">
+             <el-select v-model="form.team_category" clearable  placeholder="请选择">
+                 <el-option  v-for="(item,index) in List.teams" :key="index" :label="item.name"  :value="item.value">
+                 </el-option>
+             </el-select>
+         </el-form-item>
+-           <el-form-item label="年级:" prop="year">
+-            <el-select v-model="form.year" @change="changeYear" clearable placeholder="请选择">
+-                <el-option  v-for="(item,index) in List.grades" :key="index" :label="item.name"  :value="item.code">
+-                </el-option>
+-            </el-select>
+-        </el-form-item><br/>
+-        <el-form-item label="班级:" prop="gradeId">
+-            <el-select v-model="form.gradeId" clearable placeholder="请选择">
+-              <el-option  v-for="(item,index) in List.classInfo" :key="index" :label="item.name"  :value="item.id"></el-option>
++        <el-form-item label="专业:" prop="professionId" fname="profession_id">
++            <el-select v-model="form.professionId" clearable placeholder="请选择">
++              <el-option  v-for="(item,index) in List.professions" :key="index" :label="item.name"  :value="item.id"></el-option>
+             </el-select>
+         </el-form-item>
+             <el-form-item label="作业标题:" prop="title" fop="like">
+@@ -54,10 +48,10 @@
+   </el-table-column>
+    <el-table-column
+ 
+-      label="作业类型"
++      label="布置范围"
+       width="180">
+        <template slot-scope="scope">
+-           {{scope.row.teamCategory===1?"班级":"小组"}}
++           {{scope.row.teamCategory===1?"专业":"小组"}}
+           </template>
+     </el-table-column>
+     <el-table-column
+@@ -78,15 +72,9 @@
+ 
+     </el-table-column>
+     <el-table-column
+-      label="学年" align="center">
+-       <template slot-scope="scope">
+-           {{scope.row.grade!=null?scope.row.grade.year:"-"}}
+-          </template>
+-    </el-table-column>
+-    <el-table-column
+-     label="班级" align="center">
++     label="专业" align="center">
+         <template slot-scope="scope">
+-           {{scope.row.grade!=null?scope.row.grade.name:"-"}}
++           {{scope.row.professionName || '—'}}
+           </template>
+     </el-table-column>
+     <el-table-column
+@@ -123,11 +111,8 @@
+  * @since 2025/03/22
+  */
+ import page from '@/components/page'
+-import {
+-  fetchGrades, getClassByYear
+-} from '@/api/base/student'
+ import { getNow } from '@/api/coursemanage/course'
+-import { fetchPage, del, delnum } from '@/api/assignmentmanage/assgin'
++import { getAssignmentProfessions, fetchPage, del, delnum } from '@/api/assignmentmanage/assgin'
+ import addAssign from './addAssign'
+ import editAssign from './editAssign'
+ export default {
+@@ -146,8 +131,7 @@
+           pageCount: 10,
+           total: 0
+         },
+-        gradeId: '',
+-        year: '',
++        professionId: '',
+         team_category: '',
+         // courseId: this.courseid,
+         title: ''
+@@ -156,14 +140,13 @@
+       loading: false,
+       // form 数据
+       List: {
+-        grades: '', // 所有年级
+-        classInfo: '', // 所有班级
++        professions: [], // 所有专业
+         courseList: '', // 课程列表
+         groups: [],
+         teams: [
+           {
+             value: 1,
+-            name: '班级'
++            name: '专业'
+           },
+           {
+             value: 2,
+@@ -184,9 +167,9 @@
+   },
+   methods: {
+     init() {
+-      // 获取年级
+-      fetchGrades().then(e => {
+-        this.List.grades = e.data.data
++      // 获取专业
++      getAssignmentProfessions().then(e => {
++        this.List.professions = e.data.data
+       })
+       // 获取课程信息
+       getNow().then(e => {
+@@ -219,7 +202,7 @@
+     // 提交详情
+     submit(row) {
+       if (row.teamCategory === 1) {
+-        this.$router.push({ name: 'assignmentDetail', query: { assignmentId: row.id, courseid: row.courseId, gradeid: row.gradeId }})
++        this.$router.push({ name: 'assignmentDetail', query: { assignmentId: row.id, courseid: row.courseId, professionid: row.professionId }})
+       } else {
+         this.$router.push({ name: 'assignmentDetail', query: { assignmentId: row.id, courseid: row.courseId, groupid: row.groupId }})
+       }
+@@ -228,13 +211,6 @@
+     editAssign(row) {
+       this.List.groups = this.groupList
+       this.$refs.edit.open(row.id, row.courseId, this.List)
+-    },
+-    // 改变学年
+-    changeYear() {
+-      this.form.gradeId = undefined
+-      getClassByYear(this.form.year).then(e => {
+-        this.List.classInfo = e.data.data
+-      })
+     },
+     // 获取复选框被选中的作业数据
+ 
+--- a/src/views/dashboard/teacher/components/homeBottom.vue
++++ b/src/views/dashboard/teacher/components/homeBottom.vue
+@@ -54,7 +54,7 @@
+         const work = response.data.data
+         const query = { assignmentId: work.id, courseid: work.courseId }
+         if (work.teamCategory === 1) {
+-          query.gradeid = work.gradeId
++          query.professionid = work.professionId
+         } else {
+           query.groupid = work.groupId
+         }

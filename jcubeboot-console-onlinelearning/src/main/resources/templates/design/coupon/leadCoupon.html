@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>优惠券领取列表</title>
+
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/coupon/leadCoupon.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <div onclick="window.location.href='/AppDesign/Coupon/CouponDetail'" v-for="(item,index) in couponItems" class="coupon-item">
+        <div v-bind:style="borderColor(item)" class="cou-top">
+            <div class="cou-info">
+                <div class="name-info">{{item.name}}</div>
+                <div class="use-info">使用条件：{{item.use}}</div>
+            </div>
+            <div class="cou-bg">
+                <div v-bind:style="bgColor(item)" class="bg-cir"></div>
+                <div class="bg-word">{{item.type}}</div>
+            </div>
+            <button v-bind:style="bgColor(item)" v-on:click.stop="leadCoupon(item.id)" class="cou-btn">领取</button>
+        </div>
+        <div class="cou-bottom">
+            <div>有效期 2017-12-21至2019-12-21   00:00-23:59</div>
+        </div>
+    </div>
+    <a href="/AppDesign/Coupon/CouponList">
+        <div style="color:#ccc;text-align:center;padding:10px 0px;margin-bottom:180px;" class="goto-couponList">查看我的优惠券>>></div>
+    </a>
+</div>
+<script src="/static/design/coupon/leadCoupon.js"></script>
+</body>
+</html>

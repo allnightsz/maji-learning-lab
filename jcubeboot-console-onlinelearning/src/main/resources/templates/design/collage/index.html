@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+    <link rel="stylesheet" href="/static/design/collage/index.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+
+</head>
+<body>
+<div id="app" class="CollageBox">
+    <mt-navbar v-model="selected">
+        <mt-tab-item id="1" class="CollageNav">我发起的团</mt-tab-item>
+        <mt-tab-item id="2" class="CollageNav">我参与的团</mt-tab-item>
+    </mt-navbar>
+
+    <!-- tab-container -->
+    <mt-tab-container v-model="selected">
+        <mt-tab-container-item id="1">
+            <mt-navbar v-model="selectedChild">
+                <mt-tab-item id="1" class="CollageNavChild">全部</mt-tab-item>
+                <mt-tab-item id="2" class="CollageNavChild">未开团</mt-tab-item>
+                <mt-tab-item id="3" class="CollageNavChild">拼团中</mt-tab-item>
+                <mt-tab-item id="4" class="CollageNavChild">拼团成功</mt-tab-item>
+            </mt-navbar>
+        </mt-tab-container-item>
+        <mt-tab-container-item id="2">
+            <mt-navbar v-model="selectedChild">
+                <mt-tab-item id="1" class="CollageNavChild">全部</mt-tab-item>
+                <mt-tab-item id="2" class="CollageNavChild">拼团中</mt-tab-item>
+                <mt-tab-item id="3" class="CollageNavChild">拼团成功</mt-tab-item>
+                <mt-tab-item id="4" class="CollageNavChild">拼团失败</mt-tab-item>
+            </mt-navbar>
+        </mt-tab-container-item>
+    </mt-tab-container>
+
+    <mt-tab-container v-model="selectValue" class="tab-height">
+        <mt-tab-container-item id="1">
+            <div>
+                <div class="orders">
+                    <div class="head">
+                        <div class="order-time">下单时间:2018-05-02 19:30:03</div>
+                        <div class="order-status">待付款</div>
+                    </div>
+                    <div class="goods-detail">
+                        <div class="goods-wrap">
+                            <img src="http://img.weiye.me/zcimgdir/album/file_59c37de3f3296.jpg">
+                            <div class="middle">
+                                <div class="goods-name">澳贝乖乖小鸭</div>
+                                <div class="goods-spec"></div>
+                            </div>
+                            <div class="price">
+                                <div class="pay-price">￥59</div>
+                                <div class="origin-price">￥79</div>
+                                <div class="num">x1</div>
+                            </div>
+                        </div>
+                        <div class="group-info">
+                            <div class="info">团长昵称：64416056</div>
+                            <div class="info">拼团进度：20人团|已拼0人，还差20人成团</div>
+                        </div>
+                    </div>
+                    <div class="order-info">
+                        共1件商品 合计：￥
+                        <font style="font-size:30rpx;">59.00</font>
+                        (含运费￥0.00)
+                    </div>
+                    <div class="order-btn">
+                        <mt-button type="default" class="btn-style">取消拼团</mt-button>
+                        <mt-button type="danger" class="btn-style">立即支付</mt-button>
+                    </div>
+                </div>
+            </div>
+        </mt-tab-container-item>
+        <mt-tab-container-item id="2">
+            2
+        </mt-tab-container-item>
+        <mt-tab-container-item id="3">
+            3
+        </mt-tab-container-item>
+        <mt-tab-container-item id="4">
+            4
+        </mt-tab-container-item>
+        <mt-tab-container-item id="5">
+            5
+        </mt-tab-container-item>
+        <mt-tab-container-item id="6">
+            6
+        </mt-tab-container-item>
+        <mt-tab-container-item id="7">
+            7
+        </mt-tab-container-item>
+        <mt-tab-container-item id="8">
+            8
+        </mt-tab-container-item>
+    </mt-tab-container>
+
+    <div class="no-more">没有更多数据了~</div>
+</div>
+<script src="/static/design/collage/index.js"></script>
+</body>
+</html>

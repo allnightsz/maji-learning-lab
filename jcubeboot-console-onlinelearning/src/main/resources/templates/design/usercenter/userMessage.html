@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+    <link rel="stylesheet" href="/static/design/usercenter/userMessage.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div class="page">
+            <header>
+                <mt-button class="save-btn" type="default" size="small">保存</mt-button>
+            </header>
+            <div class="user-info">
+                <mt-cell is-link>
+                    <img class="cover-thumb" slot="icon" src="http://cdn.jisuapp.cn/zhichi_frontend/static/pc2/common/images/portrait.jpg">
+                </mt-cell>
+            </div>
+            <div class="user-info">
+                <div>
+                    <mt-field label="昵称" v-model="username">
+                        <img src="/static/icon/right-arrow.png"  width="20" height="17">
+                    </mt-field>
+                </div>
+                <div v-on:click="changeSex()">
+                    <mt-field label="性别" class="readonly" v-model="sex" v-bind:disabled="true">
+                        <img src="/static/icon/right-arrow.png"  width="20" height="17">
+                    </mt-field>
+                </div>
+                <div>
+                    <mt-field label="手机号" class="readonly" v-model="phone" v-bind:disabled="true" href="./phoneChange">
+                        <img src="/static/icon/right-arrow.png"  width="20" height="17" >
+                    </mt-field>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="/static/design/usercenter/userMessage.js"></script>
+</body>
+</html>

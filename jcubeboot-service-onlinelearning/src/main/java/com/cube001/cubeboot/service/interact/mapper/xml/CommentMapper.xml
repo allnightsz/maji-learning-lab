@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.interact.mapper.CommentMapper">
+
+    <!-- 开启二级缓存 -->
+    <!--<cache type="org.mybatis.caches.ehcache.LoggingEhcache"/>-->
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.interact.entity.Comment">
+        <id column="id" property="id"></id>
+        <result column="user_id" property="userId"></result>
+        <result column="user_name" property="userName"></result>
+        <result column="content" property="content"></result>
+        <result column="like_number" property="likeNumber"></result>
+        <result column="like" property="like"></result>
+        <result column="category" property="category"></result>
+        <result column="link_id" property="linkId"></result>
+        <result column="reply" property="reply"></result>
+        <result column="reply_user_id" property="replyUserId"></result>
+        <result column="reply_user_name" property="replyUserName"></result>
+        <result column="creation_time" property="creationTime" ></result>
+        <result column="tc_user_id" property="userId" ></result>
+    </resultMap>
+    <resultMap id="pageMap" type="com.cube001.cubeboot.interact.entity.Comment" extends="BaseResultMap">
+        <association property="course" javaType="com.cube001.cubeboot.course.entity.Course">
+            <result property="name" column="courseName" />
+        </association>
+    </resultMap>
+    <resultMap id="basegetCommentList" type="com.cube001.cubeboot.interact.entity.Comment" extends="BaseResultMap">
+        <result property="content" column="tc_content" />
+        <result property="likeNumber" column="tc_like_number" />
+        <result property="id" column="tc_id" />
+        <result property="creationTime" column="tc_creation_time" />
+        <result column="isAppreciate" property="isAppreciate"></result>
+        <association property="user" javaType="com.cube001.cubeboot.core.authorization.entity.User" >
+            <result property="userPic" column="su_userPic" />
+            <result property="id" column="su_id" />
+            <result property="name" column="su_name" />
+        </association>
+    </resultMap>
+    <resultMap id="pageCommentMap" type="com.cube001.cubeboot.interact.entity.Comment" extends="BaseResultMap">
+        <association property="user" javaType="com.cube001.cubeboot.core.authorization.entity.User">
+            <result property="userPic" column="userPic" />
+        </association>
+    </resultMap>
+
+    <resultMap id="selectPageAndLikeMap" type="com.cube001.cubeboot.service.interact.Dto.CommentDto" extends="BaseResultMap">
+        <result column="like_id" property="likeId" ></result>
+        <association property="user" javaType="com.cube001.cubeboot.core.authorization.entity.User">
+            <result property="name" column="name" />
+            <result property="userPic" column="userPic" />
+        </association>
+    </resultMap>
+
+    <sql id="columnField">
+        a.id,a.user_name,a.user_id,a.content,a.like_number,a.creation_time,a.category,a.link_id,a.reply,a.reply_user_id,a.reply_user_name,b.id as like_id,c.`name`,c.userPic
+    </sql>
+    <select id="selectPageAndLike" resultMap="selectPageAndLikeMap">
+        SELECT
+        <include refid="columnField"></include>
+        FROM t_comment a
+        LEFT JOIN
+        (select * from t_comment_like WHERE user_id=#{userId}) b
+        ON a.id=b.comment_id
+        LEFT JOIN sys_user c
+        ON c.id=a.user_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <!--学生端的 分页查询课程评价-->
+    <select id="selStuCourseCommentPage" resultMap="pageMap">
+        SELECT
+        tc.id,tc.user_id tc_user_id,tc.user_name,tc.content,tc.like_number,tc.creation_time,tc.category,tc.link_id,
+        tc.reply,tc.reply_user_name,tbc.NAME AS courseName
+        FROM
+        t_comment tc
+        LEFT JOIN t_base_course tbc ON tbc.id = tc.link_id
+        <where>
+           tc.is_deleted=0 and tbc.is_deleted=0 ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="searchPage" resultMap="pageMap">
+        SELECT
+            tc.id,
+            tc.user_name,
+            tc.content,
+            tc.like_number,
+            tc.creation_time,
+            tc.category,
+            tc.link_id,
+            tc.reply,
+            tc.reply_user_name,
+            tbc.NAME AS courseName
+        FROM
+            t_comment tc
+            LEFT JOIN t_base_course tbc ON tbc.id = tc.link_id
+        WHERE
+            tc.category = 1
+    </select>
+    <select id="searchPageComment" resultMap="pageCommentMap">
+            SELECT
+            tc.id,
+            tc.user_id,
+            tc.user_name,
+            tc.reply,
+            tc.creation_time,
+            tc.content,
+            tc.reply_user_id,
+            tc.reply_user_name,
+            su.userPic
+        FROM
+            t_comment tc
+            LEFT JOIN sys_user su ON su.id = tc.user_id
+            <where>
+                ${ew.sqlSegment}
+        </where>
+    </select>
+
+    
+    <update id="updateLikeNumber" parameterType="java.lang.Long">
+        UPDATE t_comment
+        SET like_number = like_number + 1
+        WHERE id = #{id,jdbcType=BIGINT}
+    </update>
+    <resultMap id="BaseCommentLike" type="com.cube001.cubeboot.service.interact.Dto.CommentLikeDto">
+        <id column="id" property="id" ></id>
+        <result column="user_id" property="userId" ></result>
+        <result column="comment_id" property="commentId" ></result>
+        <result column="lid" property="lid" ></result>
+    </resultMap>
+
+
+    <sql id="Base_CommentLike_List">
+     t.id,t.user_id,tl.comment_id,tl.id as lid
+    </sql>
+    <select id="getCommentListmapper" resultMap="basegetCommentList">
+        SELECT tc.user_id,tc.user_name,tc.content AS  tc_content,tc.like_number AS tc_like_number ,tc.id AS  tc_id,tc.reply,tc.reply_user_id,tc.reply_user_name,
+        case when(select count(*) from t_comment_like where comment_id = tc.id and user_id = #{userId}) Then 1 else 0 end as isAppreciate,
+        tc.creation_time as tc_creation_time ,su.name AS  su_name,su.id AS su_id,su.userPic AS su_userPic
+        FROM t_comment tc
+        LEFT JOIN sys_user su ON su.id=tc.user_id
+        <if test="ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+
+        </if>
+    </select>
+</mapper>

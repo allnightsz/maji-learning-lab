@@ -1,0 +1,4 @@
+﻿.oldie .top_tip{ height: 30px; background: #e8e8e8; line-height: 30px; color: #a94442; text-align: center; position: fixed; top: 0;z-index: 999;width: 100%; display:block;}
+.oldie .top_tip{ height: 30px; background: #d5fb08; line-height: 30px; color: #a94442; text-align: center; position: fixed; top: 0;z-index: 999;width: 100%;}
+.oldie .common-header, .container{margin-top:30px;}
+.oldie .fixer{top:106px;}

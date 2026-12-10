@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>用户注册-码迹店铺管理系统</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/bootstrap.css" />
+    <link rel="stylesheet" type="text/css" href="/static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/iconfont.css">
+    <link rel="stylesheet" href="/static/css/dk-style.css">
+    <link rel="stylesheet" href="/static/script/layui/css/layui.css">
+    <script type="text/javascript" src="/static/script/jquery-1.12.3.min.js"></script>
+    <script type="text/javascript" src="/static/script/jquery.SuperSlide.2.1.1.js"></script>
+    <script type="text/javascript" src="/static/script/bootstrap.min.js"></script>
+    <script type="text/javascript" src="/static/script/avalon.js"></script>
+    <script type="text/javascript" src="/static/script/layui/layui.js"></script>
+</head>
+
+<body>
+<div class="registerBox">
+    <nav class="navbar navbar-default">
+        <div class="container clearfix">
+            <div class="navbar-header">
+                <a class="navbar-brand" style="padding:10px 0;" href="/"><img src="/static/images/logotext.png" alt="创智"></a>
+                <p class="dk-inline-block">欢迎注册</p>
+            </div>
+            <div class="dk-fr dk-mr20" style="line-height: 66px;">
+                <span class="">已有账号？</span>
+                <button class="layui-btn layui-btn-normal layui-btn-sm"><a href="/account/login"> 登陆</a></button>
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        <form id="regform" class="layui-form dk-p20 w40" style="margin:50px auto;" action="" lay-filter="regform">
+
+            <div class="layui-form-item">
+                <label class="layui-form-label"><i class="dk-f-red">*</i>手机：</label>
+                <div class="layui-input-block">
+                    <input type="text" name="phone" lay-verify="required|phone" placeholder="请输入手机号码" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><i class="dk-f-red">*</i>密码：</label>
+                <div class="layui-input-block">
+                    <input type="password" name="password" lay-verify="required|pass" placeholder="请输入密码" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><i class="dk-f-red">*</i>确认密码：</label>
+                <div class="layui-input-block">
+                    <input type="password" name="confirmPassword" lay-verify="required|confirmPass" placeholder="请再次输入密码" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><i class="dk-f-red">*</i>邀请码：</label>
+                <div class="layui-input-block">
+                    <input type="text" name="inviteCode" lay-verify="required" placeholder="请输入邀请码" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><i class="dk-f-red">*</i>图形验证码：</label>
+                <div class="layui-input-block dk-flex">
+                    <input id="picCaptcha" name="picCaptcha" type="text" class="layui-input dk-flex-item" lay-verify="required" placeholder="验证码">
+                    <div style="width: 80px;" class="dk-border">
+                        <img id="kaptcha" height="100%" width="100%" src="">
+                    </div>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><i class="dk-f-red">*</i>短信验证码：</label>
+                <div class="layui-input-block dk-flex">
+                    <input type="text" name="phoneCaptcha" class="layui-input dk-flex-item" lay-verify="required" placeholder="短信验证码">
+                    <button id="sendPhoneCode" class="layui-btn layui-btn-normal"><span class="btntext">获取验证码</span><span class="tiptext"></span></button>
+                </div>
+            </div>
+            <div class="layui-form-item layui-form-text">
+                <div class="layui-input-block">
+                    <input type="checkbox" lay-filter="chkArgee" id="chkArgee" name="chkArgee" checked title="同意" lay-skin="primary" lay-class="dk-fl">
+                    <a href="#" class="dk-fl dk-block" style="line-height: 36px;">《码迹用户注册协议》</a>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <button id="submitBtn" class="layui-btn" lay-submit lay-filter="reg">立即提交</button>
+                    <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    @include("/inc/footer.html"){};
+</div>
+<script>
+    $(function () {
+        $("#kaptcha").attr('src', '$[ctxPath]/kaptcha?' + Math.floor(Math.random() * 100)).fadeIn();
+        $("#kaptcha").on('click', function () {
+            $("#kaptcha").attr('src', '$[ctxPath]/kaptcha?' + Math.floor(Math.random() * 100)).fadeIn();
+        });
+        $("#sendPhoneCode").click(function () {
+            var picCaptcha=$("#picCaptcha").val();
+            if(picCaptcha==null || picCaptcha=="")
+            {
+                layer.alert('请先填写正确的图形验证码');
+                return false;
+            }
+            sendPhoneCaptcha();
+            return false;
+        })
+
+       var timeoutPhone;
+        var seconedCount=120;
+        function sendPhoneCaptcha() {
+            var data={
+                phone:$("#regform input[name='phone']").val(),
+                picCaptcha:$("#regform input[name='picCaptcha']").val()
+            }
+            $.ajax({ url: "/account/login/reg/sendPhoneCaptcha",type:"POST", data:data, success: function(data){
+                if(data.success) {
+                    layer.msg("验证确已发送,有效时间5分钟");
+                    $("#sendPhoneCode").removeClass("layui-btn-normal");
+                    $("#sendPhoneCode").addClass("layui-btn-disabled");
+                    seconedCount = 120;
+                    timeoutPhone = setInterval(function () {
+                        $("#sendPhoneCode .tiptext").html("(" + seconedCount + ")");
+                        seconedCount--;
+                        if (seconedCount == 0) {
+                            clearInterval(timeoutPhone);
+                            $("#sendPhoneCode").addClass("layui-btn-normal");
+                            $("#sendPhoneCode").removeClass("layui-btn-disabled");
+                            $("#sendPhoneCode .tiptext").html("");
+                            $("#sendPhoneCode .btntext").html("重新获取验证码")
+                        }
+                    }, 1000)
+                }
+                else
+                {
+                    layer.msg(data.data);
+                }
+            },
+                error:function (data) {
+                    //debugger;
+                    var responseData=data.responseJSON;
+                    if(responseData!=null)
+                    {
+                        layer.msg(responseData.data);
+                    }
+                    else {
+                        layer.msg("验证确发送失败，请稍候重试");
+                    }
+                    $("#kaptcha").attr('src', '$[ctxPath]/kaptcha?' + Math.floor(Math.random() * 100)).fadeIn();
+                }
+            });
+        }
+
+
+    });
+    layui.use('form', function() {
+        var form = layui.form;
+        form.verify({
+            //我们既支持上述函数式的方式，也支持下述数组的形式
+            //数组的两个值分别代表：[正则匹配、匹配不符时的提示文字]
+            pass: [
+                /^(?![0-9]+$)(?![a-zA-Z]+$)[0-9A-Za-z]{8,16}$/
+                ,'密码必须是8-20位的数字和字母的组合'
+            ],
+            confirmPass: function(value, item){ //value：表单的值、item：表单的DOM对象
+                var data = $("#regform input[name='password']").val();
+                if(value!=data)
+                {
+                    return '两次输入的密码不一至';
+                }
+                //debugger;
+            }
+        });
+        form.on('checkbox(chkArgee)', function(data){
+            if(data.elem.checked)
+            {
+                $("#submitBtn").removeClass("layui-btn-disabled");
+            }
+            else
+            {
+                $("#submitBtn").addClass("layui-btn-disabled");
+            }
+        });
+        //监听提交
+        form.on('submit(reg)', function(data) {
+            var loadIndex = layer.load(2, {time: 20*1000});
+            $.ajax({ url: "/account/register",
+                type:"POST",
+                contentType:"application/json",
+                data:JSON.stringify(data.field),
+                success: function(data){
+                if(data.success) {
+                    layer.msg('注册成功，即将跳转到登录页', {
+                        icon: 1,
+                        time: 2000 //2秒关闭（如果不配置，默认是3秒）
+                    }, function(){
+                        window.location.href="/account/login";
+                    });
+                }
+                else
+                {
+                    layer.msg(data.data);
+                }
+            },
+                error:function (data) {
+                    //debugger;
+                    var responseData=data.responseJSON;
+                    if(responseData!=null)
+                    {
+                        layer.msg(responseData.data);
+                    }
+                    else {
+                        layer.msg("注册过程中出错，请稍候再试");
+                    }
+                    $("#kaptcha").attr('src', '$[ctxPath]/kaptcha?' + Math.floor(Math.random() * 100)).fadeIn();
+                },
+                complete:function () {
+                    layer.close(loadIndex);
+                }
+            });
+            return false;
+        });
+    });
+</script>
+</body>
+
+</html>

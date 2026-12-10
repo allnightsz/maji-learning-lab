@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.base.mapper.LabelMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.base.entity.Label">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="pinyin" property="pinyin"></result>
+    </resultMap>
+
+    <!-- 实现数据分页 -->
+    <select id="pageWith" resultMap="BaseResultMap">
+        select id,name from t_base_label
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <!-- 实现标签的模糊查询 -->
+    <select id="selectListWithKeyWord" resultMap="BaseResultMap">
+        select a.* from t_base_label a
+        where a.name like CONCAT('%',#{str},'%') or a.pinyin like CONCAT('%',#{str},'%')
+    </select>
+
+    <!-- 通过名字精确查询 -->
+    <select id="selectListByName" resultMap="BaseResultMap">
+        select a.* from t_base_label a
+        where a.name = #{name}
+    </select>
+    <!--#根据课程(id)-查询出这个课程对应的所有标签 -返回ListLabels [szs]-->
+    <select id="selectListByCourseId" resultMap="BaseResultMap">
+        SELECT DISTINCT label.id,label.`name`
+        FROM t_base_course course,t_base_label_content content,`t_base_label` label
+        WHERE label.id = content.`label_id` AND  course.id = content.`link_id` AND content.`type`=0
+            AND content.`link_id`= #{courseId} and course.is_deleted = 0 and content.is_deleted = 0 and label.is_deleted = 0
+    </select>
+    <!-- 没有课程ID,默认获取所有课程对应的所有标签列表 [szs]-->
+    <select id="selectListWithoutCourseId" resultMap="BaseResultMap">
+        SELECT DISTINCT label.id,label.`name`
+        FROM t_base_course course,t_base_label_content content,`t_base_label` label
+        WHERE label.id = content.`label_id` AND  course.id = content.`link_id` AND content.`type`=0 and course.type=0
+               and course.is_deleted = 0 and content.is_deleted = 0 and label.is_deleted = 0
+    </select>
+    <!-- 学生端案例库实验列表所包含的标签 -->
+    <select id="selectLabelList" resultMap="BaseResultMap">
+        SELECT DISTINCT label.id,label.`name`
+        FROM t_exercise exercise,t_base_label_content content,`t_base_label` label
+        WHERE label.id = content.`label_id` AND  exercise.id = content.`link_id` and exercise.is_deleted = 0 and exercise.`type`=1 AND content.`type`=1 and content.is_deleted = 0
+        <if test="category != null">
+            and exercise.category =#{category}
+        </if>
+    </select>
+    <!--根据选择的技术类型来获取课程对应的所有标签列表 [szs]-->
+    <select id="selectListByTechType" resultMap="BaseResultMap">
+        SELECT DISTINCT label.`name`
+        FROM t_base_course course JOIN `t_base_label_content` content ON content.`type`=0 AND content.`link_id`=course.`id`
+        JOIN 	`t_base_label` label ON label.`id` = content.`label_id`
+	    WHERE  course.`category` LIKE #{techType}
+	    AND course.`is_deleted`=0 and course.type=0 AND content.`is_deleted`=0 AND label.`is_deleted`=0 ;
+    </select>
+
+</mapper>

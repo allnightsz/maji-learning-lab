@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.course.mapper.JoinCoursePathMapper">
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.service.course.dto.JoinCoursePathDto">
+        <id column="id" jdbcType="BIGINT" property="id" />
+        <result column="student_id" property="studentId"></result>
+        <result column="study_number" jdbcType="INTEGER" property="studyNumber" />
+        <result column="code" jdbcType="VARCHAR" property="code" />
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="profession_name" property="professionName"/>
+        <result column="gradename" jdbcType="VARCHAR" property="gradename" />
+        <result column="creation_time" jdbcType="VARCHAR" property="creationTime" />
+        <result column="finishNumber" property="finishNumber"></result>
+    </resultMap>
+
+
+    <sql id="Base_Column_List">
+     t.id,t.study_number,t.student_id,ts.code, ts.name, tg.name as gradename, p.name as profession_name, t.creation_time
+    </sql>
+
+    <select id="page" resultMap="BaseResultMap">
+        select t.id,t.student_id,t.study_number, ts.code, ts.name, tg.name as gradename, p.name as profession_name, t.creation_time
+        from t_join_course_path t
+        LEFT JOIN t_base_student ts
+        on t.student_id = ts.id and ts.is_deleted = 0
+        LEFT JOIN t_base_profession p ON p.id = ts.profession_id
+        LEFT JOIN t_base_grade tg
+        on ts.grade_id = tg.id and tg.is_deleted = 0
+        <where>
+            ${ew.sqlSegment}
+        </where>
+
+    </select>
+
+    </mapper>

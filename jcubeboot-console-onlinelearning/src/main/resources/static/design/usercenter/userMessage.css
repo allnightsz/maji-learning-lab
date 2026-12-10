@@ -1,0 +1,86 @@
+html {
+    font-family: Arial,'微软雅黑','Microsoft Yahei';
+    font-size: 14px;
+    -ms-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+html, body {
+    width: 100%;
+    font-size: 14px;
+    color: #444;
+    background-repeat: repeat;
+    overflow-x: hidden;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-attachment: fixed;
+}
+.page {
+    background-color: #eee;
+}
+.page {
+    min-height: 495px;
+}
+.page {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+.page {
+    display: block!important;
+}
+div {
+    display: block;
+}
+.page header {
+    width: 100%;
+    height: 40px;
+    line-height: 40px;
+    background-color: #fff;
+    font-size: 12px;
+    text-align: center;
+    border-bottom: 1px solid #d8d8d8;
+}
+.page .save-btn{
+    right: 0;
+    position: absolute;
+    margin-top: 4px;
+}
+.mint-button--small{
+    font-size: 12px;
+}
+.page .user-info {
+    padding-left: 3%;
+    padding-right: 3%;
+    border-top: 1px solid #d8d8d8;
+    border-bottom: 1px solid #d8d8d8;
+    margin-top: 15px;
+    list-style: none;
+    line-height: 40px;
+    text-indent: 10px;
+    background-color: #fff;
+}
+
+.page .cover-thumb {
+    display: block;
+    width: 80px;
+    height: 80px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border-radius: 50%;
+}
+img {
+    border: 0;
+}
+.mint-cell-text {
+    font-size: 14px;
+}
+.readonly .mint-field-core{
+    background-color: #fff;
+}
+.mint-cell-wrapper, .mint-cell:last-child {
+    background-image: none;
+}
+

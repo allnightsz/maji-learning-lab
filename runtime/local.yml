@@ -1,0 +1,131 @@
+---
+beetl:
+  delimiter-statement-start: "\\@"
+  delimiter-statement-end: 
+  delimiter-placeholder-start: "\\$["
+  delimiter-placeholder-end: "\\]"
+  resource-tagroot: common/tags
+  resource-tagsuffix: tag
+  resource-auto-check: true
+mybatis-plus:
+  mapper-locations: classpath*:com/cube001/cubeboot/**/xml/*.xml
+  typeAliasesPackage: com.cube001.cubeboot.**.entity
+  typeEnumsPackage: com.cube001.cubeboot.*.entity.enums;com.cube001.cubeboot.core.*.entity.enums
+  global-config:
+    id-type: 0
+    db-column-underline: true
+    refresh-mapper: true
+    logic-delete-value: 1
+    logic-not-delete-value: 0
+    sql-injector: com.baomidou.mybatisplus.mapper.LogicSqlInjector
+    meta-object-handler: com.cube001.cubeboot.core.domain.AutoFillEntityMetaObjectHandler
+    sql-parser-cache: true
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: true
+    lazyLoadingEnabled: true
+    multipleResultSetsEnabled: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+server:
+  address: ${MAJI_BACKEND_BIND:127.0.0.1}
+  port: ${MAJI_BACKEND_PORT:8089}
+spring:
+  servlet:
+    multipart:
+      max-file-size: 200Mb
+      max-request-size: 200Mb
+  beetl:
+    cache: false
+  messages:
+    basename: i18n/message
+    encoding: utf-8
+  mvc:
+    static-path-pattern: "/static/**"
+    view:
+      prefix: "/templates"
+    locale: zh_CN
+    converters:
+      preferred-json-mapper: fastjson
+  aop:
+    proxy-target-class: true
+  datasource:
+    url: jdbc:mysql://${MAJI_DB_HOST:127.0.0.1}:${MAJI_DB_PORT:33317}/${MAJI_DB_NAME}?useUnicode=true&characterEncoding=UTF-8&useSSL=false
+    username: "${MAJI_DB_USER}"
+    password: "${MAJI_DB_PASSWORD:}"
+    db-name: "${MAJI_DB_NAME}"
+    filters: wall,mergeStat
+  mail:
+    host: 127.0.0.1
+    port: 9
+    username: ''
+    password: ''
+  redis:
+    host: ${MAJI_REDIS_HOST:127.0.0.1}
+    port: ${MAJI_REDIS_PORT:36380}
+    timeout: 10000
+    database: 0
+    password: "${MAJI_REDIS_PASSWORD:}"
+  devtools:
+    livereload:
+      enabled: false
+    restart:
+      enabled: false
+  quartz:
+    auto-startup: true
+    job-store-type: memory
+cubeboot:
+  swagger-open: true
+  kaptcha-open: false
+  muti-datasource-open: false
+  spring-session-open: false
+  session-invalidate-time: 1800
+  session-validation-interval: 9000
+  app-manager-path: AppMgr
+  app-design-path: AppDesign
+  app-preview-path: AppPreview
+  app-file-path: AppFile
+  tenant-filter-tables: sys_tenant,sys_role,sys_permission,sys_edition,sys_notification_template,sys_notification_usersetting,sys_notification_message,sys_notification_messagetext,sys_user,sys_captchalog,sys_permission,sys_permissionrelation,sys_userRole,sys_notification_history,sys_notification_module,sys_notification_platform,sys_table_condition,sys_data_permission,sys_user_wechat,sys_dictionary,sys_dictionary_item,t_base_library
+  jwt-token-invalidate-time: 1800
+  jwt-refreshtoken-invalidate-time: 259200
+  default-cache-manager: redis
+  open-data-permission: false
+  permissionPackage: com.cube001.cubeboot.base.controller,com.cube001.cubeboot.assess.controller,com.cube001.cubeboot.course.controller,com.cube001.cubeboot.community.controller,com.cube001.cubeboot.assignment.controller,com.cube001.cubeboot.file.controller
+  app-host-name: http://127.0.0.1:8089
+  teacher-host-name: http://127.0.0.1:${MAJI_FRONT_PORT}/manager
+  student-host-name: http://127.0.0.1:${MAJI_FRONT_PORT}
+  company-host-name: http://127.0.0.1:${MAJI_FRONT_PORT}
+  front-host-name: http://127.0.0.1:${MAJI_FRONT_PORT}
+  email-enable: false
+  sms-enable: false
+  weixin-enable: false
+  file-upload-path: "${MAJI_UPLOAD_DIR}/"
+  wx:
+    appId: ''
+    appSecret: ''
+    token: ''
+  sms:
+    appkeyId: ''
+    appKeySecret: ''
+  notification:
+    dev: true
+    email:
+      devReceiverAccount: ''
+  flowable:
+    datasource:
+      url: jdbc:mysql://${MAJI_DB_HOST:127.0.0.1}:${MAJI_DB_PORT:33317}/${MAJI_DB_NAME}?useUnicode=true&characterEncoding=UTF-8&useSSL=false
+      username: "${MAJI_DB_USER}"
+      password: "${MAJI_DB_PASSWORD:}"
+  muti-datasource:
+    url: jdbc:mysql://${MAJI_DB_HOST:127.0.0.1}:${MAJI_DB_PORT:33317}/${MAJI_DB_NAME}?useUnicode=true&characterEncoding=UTF-8&useSSL=false
+    username: "${MAJI_DB_USER}"
+    password: "${MAJI_DB_PASSWORD:}"
+    default-dataSource-name: local
+ai:
+  dashscope:
+    api-key: "${DASHSCOPE_API_KEY:}"
+    model: "${DASHSCOPE_MODEL:qwen-turbo}"
+logging:
+  level:
+    root: info
+  path: "${MAJI_LOG_DIR}/"
+  file: spring.log

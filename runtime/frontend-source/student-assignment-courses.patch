@@ -1,0 +1,265 @@
+--- a/src/api/assignment/index.js
++++ b/src/api/assignment/index.js
+@@ -124,3 +124,10 @@
+     data
+   })
+ }
++
++export function studentAssignmentCourses() {
++  return request({
++    url: '^/AppMgr/assignment/studentCourses',
++    method: 'get'
++  })
++}
+--- a/src/views/course/courseDetail.vue
++++ b/src/views/course/courseDetail.vue
+@@ -27,6 +27,8 @@
+         </div>
+         <div class="btnBig">
+           <el-button type="success" @click="beginToLearn">开始学习</el-button>
++          <router-link v-if="assignmentCourses.some(c => String(c.id) === String(courseId))" class="assignment-link"
++            :to="{ path: '/mycourse/course/assignment', query: { courseId: courseId } }">课程作业</router-link>
+         </div>
+       </div>
+     </div>
+@@ -84,6 +86,7 @@
+  * @since 2025/04/19
+  */
+ import Discuss from './discuss'
++import { studentAssignmentCourses } from '@/api/assignment'
+ import {
+   getCourseDetail,
+   getCourseRecommend,
+@@ -100,6 +103,7 @@
+     Discuss
+   },
+   created() {
++    studentAssignmentCourses().then(response => { this.assignmentCourses = response.data.data })
+     this.$nextTick(e => {
+       this.bindData()
+     })
+@@ -111,6 +115,7 @@
+       courseData: {},
+       recommendDataList: [],
+       showDiscuss: true,
++      assignmentCourses: [],
+       exercises: []
+     }
+   },
+@@ -373,6 +378,11 @@
+     font-size: 18px;
+     color: #ffffff;
+     background-color: #1fad4e;
++  }
++  .assignment-link{
++    margin-left: 18px;
++    color: #245b88;
++    text-decoration: underline;
+   }
+   .btnBig{
+     margin-top:30px ;
+--- a/src/views/mycourse/components/assignment/index.vue
++++ b/src/views/mycourse/components/assignment/index.vue
+@@ -3,11 +3,11 @@
+      <el-tabs v-model="activeName" type="card" @tab-click="handleClick" v-if="this.notSubmit.group!== undefined && this.notSubmit.grad !== undefined">
+         <el-tab-pane name="first">
+           <span slot="label">班级课程 <i class="messageCount" v-if="this.notSubmit.grad>0">{{this.notSubmit.grad}}</i></span>
+-          <grad-assignment></grad-assignment>
++          <grad-assignment :course-list="courseList"></grad-assignment>
+         </el-tab-pane>
+         <el-tab-pane name="second">
+           <span slot="label">小组课程 <i class="messageCount" v-if="this.notSubmit.group>0">{{this.notSubmit.group}}</i></span>
+-          <group-assignment></group-assignment>
++          <group-assignment :course-list="courseList"></group-assignment>
+         </el-tab-pane>
+      </el-tabs>
+     </div>
+@@ -16,7 +16,7 @@
+ <script>
+ import gradAssignment from './gradAssignment'
+ import groupAssignment from './groupAssignment'
+-import { groupPage, gradPage } from '@/api/assignment/index'
++import { groupPage, gradPage, studentAssignmentCourses } from '@/api/assignment/index'
+ export default {
+   components: {
+     gradAssignment,
+@@ -25,6 +25,7 @@
+   data() {
+     return {
+       activeName: 'first',
++      courseList: [],
+       form: {
+         page: {
+           current: 1,
+@@ -41,6 +42,7 @@
+     }
+   },
+   mounted() {
++    studentAssignmentCourses().then(response => { this.courseList = response.data.data })
+     this.getNotSubmit()
+     // this.groupNotSubmit = 10
+   },
+--- a/src/views/mycourse/components/assignment/gradAssignment.vue
++++ b/src/views/mycourse/components/assignment/gradAssignment.vue
+@@ -5,7 +5,7 @@
+         <el-form :inline="true" :model="form" ref="form">
+         <el-form-item label="所属课程:" prop="courseId">
+             <el-select v-model="form.courseId"  filterable placeholder="全部">
+-                <el-option  v-for="(item,index) in courseList" :key="index" :label="item.course.name"  :value="item.courseId">
++                <el-option  v-for="item in courseList" :key="item.id" :label="item.name + (Number(item.type) === 1 ? '（班内课堂）' : '')" :value="String(item.id)">
+                 </el-option>
+             </el-select>
+         </el-form-item>
+@@ -37,7 +37,7 @@
+                   <el-row>
+ 
+                       <el-col :span="19" style="width: calc(100% - 75px);">
+-                          <div class="c_title"><a href="#">{{item.title}}</a></div>
++                          <div class="c_title"><router-link :to="{ name: 'submitassignment', query: { id: item.id } }">{{ item.title }}</router-link></div>
+                             <div class="c_info">
+                               <span>所属课程：{{item.course.name}}</span>
+                           </div>
+@@ -56,7 +56,7 @@
+           </el-col>
+       </el-row>
+      </div>
+-     <page v-if="this.form.page.total>10" :page="form.page" @changed="getList" style="margin-top:20px;"></page>
++     <page v-if="form.page.total > form.page.pageCount" :page="form.page" @changed="getList" style="margin-top:20px;"></page>
+     </div>
+     </div>
+ </template>
+@@ -68,12 +68,12 @@
+  * @since 2025/04/22
+  */
+ import page from '@/components/page'
+-import { getStudentPrivateCourses } from '@/api/mycourse/course'
+ 
+ import { gradPage } from '@/api/assignment/index'
+ // import { submitAssignment } from '@/api/assignment'
+ export default {
+   components: { page },
++  props: { courseList: { type: Array, required: true } },
+   data() {
+     return {
+       loading: false,
+@@ -83,13 +83,12 @@
+           pageCount: 9,
+           total: 0
+         },
+-        courseId: '',
++        courseId: this.$route.query.courseId || '',
+         search: '',
+         orderBy: 'g.creation_time desc'
+       },
+       choose: 0,
+       gradNotSubmit: 0,
+-      courseList: '', // 课程列表
+       tableData: [], // 数据列表
+       tableData1: [], // 已提交作业数据列表
+       tableData2: []// 未提交作业数据列表
+@@ -117,7 +116,8 @@
+     // 重置搜索条件
+     resetForm(formName) {
+       this.$refs[formName].resetFields()
+-      this.searchParams.form = {}
++      this.form.courseId = ''
++      this.form.page.current = 1
+       this.getList()
+     },
+     // 提交作业
+@@ -135,13 +135,9 @@
+         this.form.page.total = data.total
+         this.loading = false
+       })
+-      // 获取学生的私有课程列表
+-      const param = {}
+-      getStudentPrivateCourses(param).then(response => {
+-        this.courseList = response.data.data
+-      })
+     },
+     handleClick(tab, event) {
++      this.form.page.current = 1
+       if (tab.label === '全部') {
+         this.choose = 0
+       } else if (tab.label === '已提交') {
+--- a/src/views/mycourse/components/assignment/groupAssignment.vue
++++ b/src/views/mycourse/components/assignment/groupAssignment.vue
+@@ -5,7 +5,7 @@
+         <el-form :inline="true" :model="form" ref="form">
+         <el-form-item label="所属课程:" prop="courseId">
+             <el-select v-model="form.courseId"  filterable placeholder="全部">
+-                <el-option  v-for="(item,index) in courseList" :key="index" :label="item.course.name"  :value="item.courseId">
++                <el-option  v-for="item in courseList" :key="item.id" :label="item.name + (Number(item.type) === 1 ? '（班内课堂）' : '')" :value="String(item.id)">
+                 </el-option>
+             </el-select>
+         </el-form-item>
+@@ -37,7 +37,7 @@
+                   <el-row>
+ 
+                       <el-col :span="19" style="width: calc(100% - 75px);">
+-                          <div class="c_title"><a href="#">{{item.title}}</a></div>
++                          <div class="c_title"><router-link :to="{ name: 'submitassignment', query: { id: item.id } }">{{ item.title }}</router-link></div>
+                             <div class="c_info">
+                               <span>所属课程：{{item.course.name}}</span>
+                           </div>
+@@ -56,7 +56,7 @@
+           </el-col>
+       </el-row>
+      </div>
+-     <page v-if="this.form.page.total>10" :page="form.page" @changed="getList" style="margin-top:20px;"></page>
++     <page v-if="form.page.total > form.page.pageCount" :page="form.page" @changed="getList" style="margin-top:20px;"></page>
+     </div>
+     </div>
+ </template>
+@@ -68,10 +68,10 @@
+  * @since 2025/04/22
+  */
+ import page from '@/components/page'
+-import { getStudentPrivateCourses } from '@/api/mycourse/course'
+ import { groupPage } from '@/api/assignment/index'
+ export default {
+   components: { page },
++  props: { courseList: { type: Array, required: true } },
+   data() {
+     return {
+       loading: false,
+@@ -81,13 +81,12 @@
+           pageCount: 9,
+           total: 0
+         },
+-        courseId: '',
++        courseId: this.$route.query.courseId || '',
+         search: '',
+         orderBy: 'g.creation_time desc'
+       },
+       choose: 0,
+       groupNotSubmit: 0,
+-      courseList: '', // 课程列表
+       tableData: [], // 数据列表
+       tableData1: [], // 已提交作业数据列表
+       tableData2: []// 未提交作业数据列表
+@@ -115,7 +114,8 @@
+     // 重置搜索条件
+     resetForm(formName) {
+       this.$refs[formName].resetFields()
+-      this.searchParams.form = {}
++      this.form.courseId = ''
++      this.form.page.current = 1
+       this.getList()
+     },
+     // 提交作业
+@@ -133,13 +133,9 @@
+         this.form.page.total = data.total
+         this.loading = false
+       })
+-      // 获取学生的私有课程列表
+-      const param = {}
+-      getStudentPrivateCourses(param).then(response => {
+-        this.courseList = response.data.data
+-      })
+     },
+     handleClick(tab, event) {
++      this.form.page.current = 1
+       if (tab.label === '全部') {
+         this.choose = 0
+       } else if (tab.label === '已提交') {

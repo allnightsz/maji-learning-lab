@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <script type="text/javascript" src="/static/script/jquery-1.12.3.min.js"></script>
+    <script type="text/javascript" src="/static/script/avalon.js"></script>
+    <script src="/static/libs/weui2/js/zepto.min.js"></script>
+    <script src="/static/libs/weui2/js/zepto.weui.js"></script>
+    <link rel="stylesheet" href="/static/libs/weui2/css/weui.css"/>
+    <link rel="stylesheet" href="/static/libs/weui2/css/weuix.css"/>
+    <link rel="stylesheet" href="/static/css/phone.css" type="text/css">
+    <title>大屏控制-五四学涯</title>
+</head>
+<body>
+    <div class="telecontrol" ms-controller="telecontrol">
+        <div class="linktext">
+            已连接大屏:<span class="keyword">$[keyword]</span>
+        </div>
+        <div class="title">
+            <div class="home">
+                <a class="back_btn" ms-on-click="sentOperation('home')"><img src="/static/images/home_bg.png" alt=""></a>
+            </div>
+            <div class="back">
+                <a class="back_btn" ms-on-click="sentOperation('back')"><img src="/static/images/return_bg.png" alt=""></a>
+            </div>
+        </div>
+        <div class="selectbtn">
+            <div class="topanddown" ms-on-click="sentOperation('up')"></div>
+            <div class="center">
+                <div class="direction" ms-on-click="sentOperation('left')"></div>
+                <div class="ok" ms-on-click="sentOperation('ok')"></div>
+                <div class="direction" ms-on-click="sentOperation('right')"></div>
+            </div>
+            <div class="topanddown" ms-on-click="sentOperation('down')"></div>
+        </div>
+    </div>
+    <script>
+        var vm = avalon.define({
+            $id: "telecontrol",
+            operationData:{
+                type:null,
+                keyword:'$[keyword]'
+            },
+            sentOperation:function (type) {
+                this.operationData.type = type;
+                $.ajax({
+                    url : "/phone/pushToWeb",
+                    type : "post",
+                    data: JSON.stringify(this.operationData),
+                    contentType: "application/json",
+                    success : function(result){},
+                    error:function(result){
+                        var data = eval('('+result.responseText+')');
+                        $.alert(data.data,"提示",function(){})
+                    }
+                });
+            }
+        });
+    </script>
+</body>

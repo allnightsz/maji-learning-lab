@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>Title</title>
+
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/shopaddress/add.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <mt-header title="添加常用地址">
+        <a  href="/AppDesign/UserCenter/ShopAddress" slot="left"><span class="mint-button-icon"><i class="mintui mintui-back"></i></span></a>
+        <mt-button v-on:click="saveAddress" type="primary" size="small" slot="right">保存</mt-button>
+    </mt-header>
+    <div style="margin-top:10px;">
+        <div class="inputTxt">
+            <input v-model="formData.name" type="text" placeholder="联系人姓名">
+        </div>
+        <div class="inputTxt">
+            <input v-model="formData.tel" type="text" placeholder="手机号码">
+        </div>
+        <div class="inputTxt">
+            <div class="selectEl">
+                <select v-model="province" name="province">
+                    <option v-for="item in provinceList" v-bind:value="item.name">{{item.name}}</option>
+                </select>
+            </div>
+            <div class="selectEl">
+                <select v-model="city" name="city">
+                    <option style="margin-top:20px;" v-for="item in cityItems" v-bind:value="item.name">{{item.name}}</option>
+                </select>
+            </div>
+            <div class="selectEl">
+                <select v-model="area" name="area">
+                    <option v-for="item in areaItems" v-bind:value="item.name">{{item.name}}</option>
+                </select>
+            </div>
+        </div>
+        <div class="inputTxt">
+            <textarea v-model="fullAddress" type="text" placeholder="详细地址"></textarea>
+        </div>
+    </div>
+</div>
+<script src="/static/design/shopaddress/add.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/collage/goodList.css">
+
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <template  v-for="item in GoodList">
+        <div>
+            <div class="goods" v-on:click="goGoodDetail">
+                <img class="goods-img" :src="item.imgUrl">
+                <div class="info">
+                    <div class="title">{{ item.title }}</div>
+                    <div class="group-price">
+                        拼团价：￥<span>{{ item.pricemin }}</span>~￥<span>{{ item.pricemax }}</span>
+                        <div class="discount-tag">减价</div>
+                    </div>
+                    <div class="single-price">单买价：￥{{ item.price }}</div>
+                    <div class="grouping hide">
+                        <span>0个进行中的团：</span>
+                    </div><div class="grouping ">
+                    <span>暂无进行中的团</span>
+                </div>
+                </div>
+            </div>
+        </div>
+    </template>
+</div>
+<script src="/static/design/collage/goodList.js"></script>
+</body>
+</html>

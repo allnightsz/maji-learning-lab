@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>跳转页</title>
+</head>
+<body>
+<div id="msg"></div>
+<script>
+    var suc_url=$["'"+url+"'"]
+    if(suc_url){
+        debugger
+        window.location.href=suc_url;
+    }else {
+        document.getElementById("msg").innerText="创建订单失败";
+        window.history.back();
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.community.mapper.CommunityPlateMapper">
+
+    <!-- 开启二级缓存 -->
+    <!--<cache type="org.mybatis.caches.ehcache.LoggingEhcache"/>-->
+
+    <!-- 通用查询映射结果 -->
+
+        <resultMap id="BaseResultMap" type="com.cube001.cubeboot.community.entity.CommunityPlate">
+            <id column="id" property="id" />
+            <result column="name" property="name" />
+            <result column="sort" property="sort" />
+            <result column="summary" property="summary" />
+            <result column="roles" property="roles" />
+        </resultMap>
+
+    <select id="getCommunityPlateBySort" resultMap="BaseResultMap">
+        SELECT
+            tcp.id,
+            tcp.NAME,
+            tcp.sort,
+            tcp.summary,
+            tcp.roles
+
+        FROM
+            t_community_plate tcp
+        WHERE
+            tcp.sort = ${sort}
+            AND tcp.is_deleted = 0
+    </select>
+
+</mapper>

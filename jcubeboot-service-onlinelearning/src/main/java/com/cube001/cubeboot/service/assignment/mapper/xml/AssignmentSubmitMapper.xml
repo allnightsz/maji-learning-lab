@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.assignment.mapper.AssignmentSubmitMapper">
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.assignment.entity.AssignmentSubmit">
+        <id property="id" column="id"/>
+        <result property="score" column="score"/>
+        <result property="recommend" column="recommend"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="trainingId" column="training_id"/>
+        <result column="student_id" property="studentId"></result>
+        <result property="whetherScore" column="whether_score"/>
+
+        <result property="codeSimilarity" column="code_similarity"/>
+
+        <result property="recordData" column="record_data"/>
+
+    </resultMap>
+    <resultMap id="assignmentSubmitResultMap" type="com.cube001.cubeboot.assignment.entity.AssignmentSubmit" extends="BaseResultMap">
+        <association  property="student" javaType="com.cube001.cubeboot.base.entity.Student">
+            <result column="bs_name" property="name"></result>
+            <result column="bs_code" property="code"></result>
+            <result column="bs_img_url" property="imgUrl"></result>
+            <result column="bs_profession_id" property="professionId"/>
+            <association property="profession" javaType="com.cube001.cubeboot.base.entity.Profession">
+                <id column="bs_profession_id" property="id"/>
+                <result column="bs_profession_name" property="name"/>
+            </association>
+        </association>
+        <association  property="assignment" javaType="com.cube001.cubeboot.assignment.entity.Assignment">
+            <result column="am_title" property="title"></result>
+            <result column="am_duplicate_checking" property="duplicateChecking"></result>
+        </association>
+        <association  property="grade" javaType="com.cube001.cubeboot.base.entity.Grade">
+            <result column="bg_name" property="name"></result>
+        </association>
+    </resultMap>
+    <resultMap id="assignmentSubmitById" type="com.cube001.cubeboot.service.assignment.dto.GetCountAssignmentSubmitDto">
+        <result property="number" column="number"/>
+        <result property="submtnumber" column="submtnumber"/>
+        <result property="maxnumber" column="maxnumber"/>
+        <result property="minnumber" column="minnumber"/>
+    </resultMap>
+    <resultMap id="EntityWithCodeMap" type="com.cube001.cubeboot.service.assignment.dto.AssignmentSubmitDto" extends="BaseResultMap">
+        <association property="trainingDto" javaType="com.cube001.cubeboot.service.training.dto.TrainingDto">
+            <result property="b_title" column="number"/>
+            <association property="code" javaType="com.cube001.cubeboot.training.entity.Code">
+                <result column="c_id" property="id"></result>
+                <result column="js_library" property="jsLibrary"></result>
+                <result column="css_library" property="cssLibrary"></result>
+                <result column="css" property="css"></result>
+                <result column="css_config" property="cssConfig"></result>
+                <result column="html" property="html"></result>
+                <result column="html_config" property="htmlConfig"></result>
+                <result column="js" property="js"></result>
+                <result column="js_config" property="jsConfig"></result>
+            </association>
+        </association>
+    </resultMap>
+
+    <select id="getAssignmentList"  resultMap="assignmentSubmitResultMap">
+        select ams.id ,ams.whether_score,ams.score,ams.recommend, ams.creation_time,ams.code_similarity,
+        ams.training_id,
+        am.title AS am_title,am.duplicate_checking as am_duplicate_checking,  bs.name AS bs_name,bs.img_url AS  bs_img_url,
+        bs.code AS bs_code, bs.profession_id AS bs_profession_id, pr.name AS bs_profession_name,cg.name AS cg_name
+        from
+        t_assignment am
+        left  JOIN (select * from t_course_join where course_id=#{courseId} AND is_deleted=0) cj
+        on am.course_id= cj.course_id
+        left join t_base_student bs
+        on cj.student_id=bs.id AND bs.is_deleted=0
+        LEFT JOIN (select * from t_assignment_submit where assignment_id=#{id} and is_deleted = 0) ams
+        ON bs.id=ams.student_id
+        LEFT JOIN t_base_profession pr ON pr.id=bs.profession_id AND pr.is_deleted=0
+        LEFT JOIN t_course_group cg
+        on cj.course_group_id=cg.id
+        <if test="ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+    </select>
+    <select id="getAssignmentId"  resultMap="assignmentSubmitById">
+    SELECT COUNT(bs.id) number, COUNT(ams.id) AS submtnumber,MAX(ams.score) AS maxnumber,MIN(ams.score) AS minnumber FROM
+	t_assignment am
+	left  JOIN (select * from t_course_join where course_id=#{courseid} AND is_deleted=0) cj
+	on am.course_id= cj.course_id
+	left join t_base_student bs
+	on cj.student_id=bs.id AND bs.is_deleted=0
+	LEFT JOIN (select * from t_assignment_submit where assignment_id=#{assignmentid} AND is_deleted=0) ams
+    ON bs.id=ams.student_id
+	
+        LEFT JOIN t_course_group cg
+        on cj.course_group_id=cg.id
+        <if test="ew.sqlSegment != null">
+            <where>
+                ${ew.sqlSegment}
+            </where>
+        </if>
+    </select>
+    <select id="getNoScoreList" resultMap="assignmentSubmitResultMap">
+        select s.name as bs_name,s.code as bs_code,s.img_url as bs_img_url,am.title as am_title
+        from t_assignment_submit ams
+        LEFT JOIN t_base_student s ON ams.student_id = s.id
+        LEFT JOIN t_assignment am ON ams.assignment_id = am.id
+        where ams.score = 0
+    </select>
+    <select id="getEntityWithCode" resultMap="EntityWithCodeMap">
+        SELECT
+        a.*,b.title as b_title,c.id AS c_id,c.js_library,c.css_library,c.css,c.css_config,c.html,c.html_config,c.js,c.js_config
+        FROM
+            t_assignment_submit a
+        LEFT JOIN
+        t_training b
+        ON a.training_id=b.id
+        LEFT JOIN
+        t_code c
+        ON c.id=b.code_id
+        where a.id=#{id}
+    </select>
+
+
+    <select id="getStudentAndAssignmentById" resultMap="assignmentSubmitResultMap">
+        select a.*,b.title as am_title,s.name as bs_name
+        from t_assignment_submit a
+        left join t_assignment b on a.assignment_id = b.id
+        left join t_base_student s on a.student_id = s.id
+        where a.is_deleted = 0 and a.id = #{id}
+    </select>
+</mapper>

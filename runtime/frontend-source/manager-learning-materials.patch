@@ -1,0 +1,145 @@
+--- a/src/views/myfileresource/fileResource/index.vue
++++ b/src/views/myfileresource/fileResource/index.vue
+@@ -90,7 +90,7 @@
+                         <span><img src="../../../assets/images/files/select.png"></span>
+                     </div>
+                     <div v-if="item.type === '1'" style="position:absolute;margin-left:31px;width:60px;height:50px;opacity:0">
+-                      <p @click="gotoNext(index)">123</p>
++                      <button type="button" :aria-label="'打开' + item.name" class="open-folder" @click="gotoNext(index)"></button>
+                     </div>
+                 </div>
+                 <div v-else-if="item.checked === true" class="course-box2">
+@@ -160,7 +160,6 @@
+   remoteValid, // 远程验证文件夹
+   getDirectoryCount,
+   reName, // 文件重命名
+-  fecthOne, // 获取单条数据
+   delBatchesDirectory,
+   getDirectoryWithFileList, // 获取文件夹列表
+   addDirectory, // 新建文件夹
+@@ -205,9 +204,7 @@
+       loading: false, // 加载
+       currentParentId: 0,
+       multipleSelection: [], // 获取复选框被选中的
+-      fileType: null,
+       type1Number: 0, // 选择文件夹的个数
+-      downLoadName: null, // 下载文件的文件名
+       downLoadType: [
+         { id: 'jpeg', type: 'image/jpeg' },
+         { id: 'jpg', type: 'image/jpg' },
+@@ -489,48 +486,22 @@
+         return
+       } else {
+         // const ids = this.multipleSelection.map(b => b.id)
+-        fecthOne(this.multipleSelection[0]).then(res => {
+-          const data = res.data.data
+-          if (data === null) {
+-            this.$message({
+-              type: 'warning',
+-              message: '文件夹不可下载！'
+-            })
+-          } else {
+-            for (let i = 0; i < this.downLoadType.length; i++) {
+-              if (this.downLoadType[i].id === data.type) {
+-              // 获取下载的文件类型
+-                this.fileType = this.downLoadType[i].type
+-              }
+-            }
+-            // 获取下载的文件名
+-            this.downLoadName = data.name + '.' + data.type
+-          }
++        const file = this.tableData.find(item => item.id === this.multipleSelection[0])
++        if (!file || file.type === '1') {
++          this.$warnmsg('请选择文件下载')
++          return
++        }
++        downLoad(file.id).then(response => {
++          const url = URL.createObjectURL(new Blob([response.data], { type: 'application/octet-stream' }))
++          const link = document.createElement('a')
++          link.href = url
++          link.download = file.name + '.' + file.type
++          document.body.appendChild(link)
++          link.click()
++          link.remove()
++          setTimeout(() => URL.revokeObjectURL(url), 1000)
+         })
+-        setTimeout(() => {
+-          this.downloadFile(this.multipleSelection[0], this.downLoadName)
+-        }, 500)
+-      }
+-    },
+-    downloadFile(id, name) {
+-      downLoad(id).then(e => {
+-        const blob = new Blob([e.data], {
+-          type: this.fileType
+-        })
+-        const downloadUrl = window.URL.createObjectURL(blob)
+-        // 文件下载
+-        const link = document.createElement('a')
+-        link.href = downloadUrl
+-        link.setAttribute('download', name)
+-        document.body.appendChild(link)
+-        link.click()
+-        this.downloadUrl = ''
+-        this.downLoadName = null
+-        // const blobUrl = URL.createObjectURL(blob)
+-        // window.open(blobUrl)
+-        // window.location.href = blobUrl // 本窗口打开下载
+-        // window.open(blobUrl, '_blank')
+-      })
++      }
+     },
+     // 获取复选框被选中的数据
+     handleSelectionChange(val) {
+@@ -714,6 +685,7 @@
+   position: relative;
+   top: 7px;
+ }
++.open-folder { width: 100%; height: 100%; cursor: pointer; }
+ .contentName{
+   padding:5px 10px;
+   display: inline-block;
+--- a/src/views/coursemanage/pathmanage/pathDetail.vue
++++ b/src/views/coursemanage/pathmanage/pathDetail.vue
+@@ -1,6 +1,6 @@
+ <template>
+  <div class="detail">
+-   <div v-for="(item,index) in  pathCategory" :key="index">
++   <div v-for="(item,index) in visibleStages" :key="index">
+     <div class="header" ><span class="line hidden-xs"></span>{{item.name}}<span class="line hidden-xs"></span></div>
+     <div class="detail-main">
+         <el-row :span="24" :gutter="60">
+@@ -36,6 +36,9 @@
+     </el-row>
+  </div>
+  </div>
++ <el-button v-if="activeStages.length && pathCategory.length > activeStages.length" type="text" @click="showUnused = !showUnused">
++   {{ showUnused ? '收起备用阶段' : '展开备用阶段' }}
++ </el-button>
+  <add-manager ref="mup" :getList="getList"></add-manager>
+  </div>
+ </template>
+@@ -58,9 +61,21 @@
+   },
+   data() {
+     return {
+-      pathCategory: '', // 路径名称
+-      details: '', // 课程
++      pathCategory: [], // 路径名称
++      showUnused: false,
++      details: [], // 课程
+       flag: 0
++    }
++  },
++  computed: {
++    activeStages() {
++      const codes = [...new Set(this.details.map(course => course.category))]
++      return codes.map(code => this.pathCategory.find(stage => stage.code === code)).filter(Boolean)
++    },
++    visibleStages() {
++      if (!this.activeStages.length) return this.pathCategory
++      if (!this.showUnused) return this.activeStages
++      return this.activeStages.concat(this.pathCategory.filter(stage => !this.activeStages.includes(stage)))
+     }
+   },
+   created() {

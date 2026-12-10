@@ -1,0 +1,23 @@
+--- a/src/views/coursemanage/teacher/index.vue
++++ b/src/views/coursemanage/teacher/index.vue
+@@ -47,7 +47,11 @@
+              {{getcategoryname(scope.row.category)}}
+             </template>
+           </el-table-column>
++          <el-table-column label="课程范围" align="center">
++            <template slot-scope="scope">{{ Number(scope.row.type) === 0 ? '公开课' : '教师课堂' }}</template>
++          </el-table-column>
+           <el-table-column prop="code" label="邀请码" align="center">
++            <template slot-scope="scope">{{ Number(scope.row.type) === 1 ? scope.row.code : '—' }}</template>
+           </el-table-column>
+           <el-table-column prop="complexity" label="难易程度" align="center" width="150" sortable="custom">
+             <template slot-scope="scope">
+@@ -73,7 +77,7 @@
+           <template slot-scope="scope">
+              <el-button type="primary" size="mini" icon="el-icon-edit" plain @click="editCourse(scope.row.id)" title="编辑课程"></el-button>
+             <el-button type="info" size="mini" icon="el-icon-search"  @click="coursebasic(scope.row)" title="课程详情" plain></el-button>
+-            <el-button type="info" size="mini" icon="el-icon-printer"  @click="coursecopy(scope.row)" title="复制邀请码" plain></el-button>
++            <el-button v-if="Number(scope.row.type) === 1" type="info" size="mini" icon="el-icon-printer"  @click="coursecopy(scope.row)" title="复制邀请码" plain></el-button>
+             <el-button type="danger" size="mini" icon="el-icon-delete" plain @click="singleDelete(scope.row.id)" title="删除课程"></el-button>
+           </template>
+         </el-table-column>

@@ -1,0 +1,80 @@
+--- a/studentWeb/src/views/training/index.vue
++++ b/studentWeb/src/views/training/index.vue
+@@ -59,15 +59,16 @@
+         label="学生信息"
+         width="257">
+         <template slot-scope="scope">
+-          <img class="avantor" @click="pathToUserInfo(scope.row.userId)" :src='scope.row.imgUrl' alt="" width="60px" height="60px" style="float: left; margin-right: 10px; margin-top: 10px;">
+-          <div class="stuInfo">
+-            <span class="stuName" @click="pathToUserInfo(scope.row.userId)">{{scope.row.studentName}}</span> <br>
+-            <span class="gradeName">{{scope.row.gradeName}}</span> <br>
+-            <span>
+-              <img class="icon" v-for="(imgLevel, index) in ScoreToList(scope.row.integralScore)" :key="index" :src="computeImgUrl(imgLevel)" alt="">
+-              <!-- <img class="icon" v-for="(imgLevel, index) in [3, 3, 3, 2, 2, 2, 1, 1, 1]" :key="index" :src="computeImgUrl(imgLevel)" alt=""> -->
++          <router-link class="student-profile-link" :to="{ name: 'userInfo', params: { id: scope.row.userId } }">
++            <img class="student-avatar" v-user-avatar="{ src: scope.row.imgUrl, name: scope.row.studentName }" width="60" height="60">
++            <span class="stuInfo">
++              <span class="stuName">{{ scope.row.studentName }}</span>
++              <span class="professionName">{{ scope.row.professionName }}</span>
++              <span>
++                <img class="icon" v-for="(imgLevel, index) in ScoreToList(scope.row.integralScore)" :key="index" :src="computeImgUrl(imgLevel)" alt="">
++              </span>
+             </span>
+-          </div>
++          </router-link>
+         </template>
+       </el-table-column>
+       <el-table-column label="实验标题">
+@@ -259,9 +260,6 @@
+ 
+       return arr
+     },
+-    pathToUserInfo(id) {
+-      this.$router.push({ path: '/user/info/' + id })
+-    },
+     gotoProcessDemoAnalysis(row) {
+       this.$router.push({
+         name: 'ProcessDemoAnalysis',
+@@ -329,13 +327,28 @@
+   cursor:pointer;
+ }
+ 
++.student-profile-link {
++  display: inline-flex;
++  align-items: center;
++  gap: 10px;
++  color: inherit;
++}
++.student-avatar {
++  flex: 0 0 60px;
++  object-fit: cover;
++  border-radius: 50%;
++}
++.stuInfo {
++  display: flex;
++  flex-direction: column;
++}
+ .stuName {
+   font-size: 20px;
+-  color: 3333333;
++  color: #333333;
+   font-family: 'PingFang-SC-Medium';
+   cursor: pointer;
+ }
+-.gradeName {
++.professionName {
+   font-size: 16px;
+   font-family: 'PingFang-SC-Regular';
+   color: #999999;
+@@ -429,11 +442,4 @@
+ .icon {
+   width: 18px;
+ }
+-.avantor {
+-  display: block;
+-  background: url('../../assets/images/default.jpeg') no-repeat;
+-  background-position: 50% 50%;
+-  background-size:contain;
+-  cursor: pointer;
+-}
+ </style>

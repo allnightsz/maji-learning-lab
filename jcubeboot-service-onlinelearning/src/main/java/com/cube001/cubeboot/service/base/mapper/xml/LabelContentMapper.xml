@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.base.mapper.LabelContentMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.base.entity.LabelContent">
+        <id column="id" property="id" />
+        <result column="type" property="type" />
+        <result column="label_id" property="labelId" />
+        <result column="link_id" property="linkId" />
+        <result column="sort" property="sort" />
+    </resultMap>
+
+    <sql id="selectLabel">
+        select
+          b.id,
+          b.name,
+          b.type
+        from t_base_label_content a left join t_base_label b
+        on a.label_id=b.id
+    </sql>
+
+    <select id="getLabelByLinkId" resultType="com.cube001.cubeboot.base.entity.Label">
+        <include refid="selectLabel"></include>
+        where a.link_id=#{id} and a.is_deleted=0
+    </select>
+</mapper>

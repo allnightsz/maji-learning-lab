@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.course.mapper.CourseMapper">
+
+    <!-- 开启二级缓存 -->
+    <!--<cache type="org.mybatis.caches.ehcache.LoggingEhcache"/>-->
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.course.entity.Course">
+        <id column="id" property="id" />
+        <result property="userId" column="user_id"/>
+        <result property="category" column="category"/>
+        <result property="name" column="name"/>
+        <result property="complexity" column="complexity"/>
+        <result property="stage" column="stage"/>
+        <result property="summary" column="summary"/>
+        <result property="logo" column="logo"/>
+        <result property="type" column="type"/>
+        <result property="exerciseNumber" column="exercise_number"/>
+        <result property="joinNumber" column="join_number"/>
+        <result property="code" column="code"/>
+        <result property="commentNumber" column="comment_number"/>
+        <result property="author" column="author"/>
+        <result property="tenantId" column="tenant_Id"/>
+        <result property="creationTime" column="creation_time"/>
+        <result property="creatorUserId" column="creator_User_id"/>
+        <result property="lastModificationTime" column="last_modification_time"/>
+        <result property="lastModefierUserId" column="last_modefier_user_id"/>
+        <result property="isDeleted" column="is_deleted"/>
+        <result property="deleterUserId" column="deleter_user_id"/>
+        <result property="deletionTime" column="deletion_time"/>
+        <result property="recommendDegree" column="recommend_degree"/>
+        <association property="courseCollect" javaType="com.cube001.cubeboot.course.entity.CourseCollect">
+            <result column="course_id" property="courseId"/>
+        </association>
+        <association property="courseJoin" javaType="com.cube001.cubeboot.course.entity.CourseJoin">
+            <result column="j_student_id" property="studentId"/>
+        </association>
+    </resultMap>
+    <!--根据课程id获取该课程总收藏数量 [szs]-->
+    <select id="getCollectedNumberByCourseId" resultType="java.lang.Integer">
+         SELECT COUNT(1)
+         FROM `t_course_collect`
+         WHERE course_id = #{courseId} AND is_deleted = 0;
+    </select>
+    <!--更新课程实体的参与人数-->
+    <update id="updateJoinNumber">
+        UPDATE t_base_course
+        SET join_number = ( SELECT COUNT( DISTINCT student_id) FROM t_course_join WHERE course_id= #{id} )
+        WHERE id = #{id};
+    </update>
+    <!--判断当前课程是否收藏 [szs]-->
+    <select id="judgeCourseIsCollected" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM `t_base_course` course  JOIN `t_course_collect` collect
+        ON course.`id`=collect.`course_id`  AND collect.user_id=#{userId}  AND course.`id`=#{courseId}
+        WHERE course.`is_deleted` = 0 AND collect.`is_deleted`=0;
+    </select>
+    <!-- 根据标签id,推荐相关的课程的link_id,再查询出对应的courseName,使用GROUP_CONCAT去重获取相应不重复的name字段 [szs]-->
+    <select id="getCourseListByLabelId" resultMap="BaseResultMap">
+        SELECT GROUP_CONCAT(DISTINCT c.`name`) NAME,c.`id`
+        FROM t_base_course c  JOIN (
+            SELECT content.`link_id`
+            FROM t_base_label_content content
+            WHERE content.`label_id` =  #{labelId} AND content.type = 0 and content.is_deleted=0 AND content.`link_id` IS NOT NULL)a
+        ON c.id = a.link_id
+        where c.is_deleted = 0 and c.type=0
+        GROUP BY c.`name`;
+    </select>
+    <!-- 学生端的课程分页查询,没有有标签查询 [szs]-->
+    <select id="getCourseListWithoutTagsSearch" resultMap="BaseResultMap">
+        SELECT DISTINCT t.`id`,t.`logo`,t.`join_number`,t.`summary`,t.`name`,IF(c.course_id , 1, 0)  course_id,t.`complexity`,t.type,j.`student_id` j_student_id,t.creation_time,t.recommend_degree
+        FROM `t_base_course` t
+        LEFT JOIN`t_course_collect` c ON c.`user_id`= #{userId}  AND t.`id`=c.`course_id` AND c.`is_deleted` = 0
+        LEFT JOIN  t_course_join j ON j.`course_id`=t.`id`  AND j.`student_id` = #{studentId} AND j.`is_deleted`=0
+        LEFT JOIN ( SELECT DISTINCT l.name,c.link_id     FROM `t_base_label` l,`t_base_label_content` c
+                    WHERE l.id=c.label_id AND l.`is_deleted`=0 AND c.`is_deleted`=0 AND c.type =0 AND c.link_id IS NOT NULL
+                    )label ON label.link_id = t.id
+        <where>
+                t.type=0 and t.is_deleted = 0  ${ew.sqlSegment}
+        </where>
+    </select>
+    <!-- 学生端的课程分页查询,有标签查询 [szs]-->
+    <select id="getCourseListWithTagsSearch" resultMap="BaseResultMap">
+        SELECT DISTINCT t.`id`,t.`logo`,t.`join_number`,t.`summary`,t.`name`,IF(c.course_id,1,0) course_id,t.`complexity`,t.type,j.`student_id` j_student_id,t.creation_time,t.recommend_degree
+        FROM `t_base_course` t
+        LEFT JOIN`t_course_collect` c ON t.`user_id`=c.`user_id` AND t.`user_id`= #{userId}  AND t.`id`=c.`course_id` AND c.`is_deleted` = 0
+        LEFT JOIN  t_course_join j ON j.`course_id`=t.`id` AND j.`student_id` = j.`student_id` AND j.`student_id` = #{studentId} AND j.`is_deleted`=0
+        <where>
+            t.type=0 and t.is_deleted = 0  ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getCategoryList" resultMap="BaseResultMap">
+        SELECT DISTINCT
+	      tbc.category
+        FROM
+	      t_base_course tbc
+        WHERE
+	      tbc.is_deleted = 0
+    </select>
+
+    <select id="getComplexityList" resultMap="BaseResultMap">
+        SELECT DISTINCT
+	      tbc.complexity
+        FROM
+	      t_base_course tbc
+        WHERE
+	      tbc.is_deleted = 0
+	    ORDER BY
+	      tbc.complexity
+    </select>
+    <select id="getCourseType" resultMap="BaseResultMap">
+        SELECT DISTINCT
+         tbc.type
+        FROM
+         t_base_course tbc
+        WHERE
+	      tbc.is_deleted = 0
+    </select>
+    <update id="updateExerciseNumber" parameterType="java.lang.Long">
+        UPDATE t_base_course
+        SET exercise_number = exercise_number + 1
+        WHERE id = #{id,jdbcType=BIGINT}
+    </update>
+</mapper>

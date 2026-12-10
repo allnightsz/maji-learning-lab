@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+    <link rel="stylesheet" href="/static/design/secKill/goodsDetail.css">
+    <link rel="stylesheet" href="/static/icomoon/icomoon.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div class="page-container-parent">
+            <div id="page-container" class="page-container">
+                <div class="goods-detail-wrap page zShow" id="goodsDetail">
+                    <div class="goods-detail-nav" style="display: block;">
+                        <span class="pull-right router icon-notebook ico-moon" v-on:click="goOrderDetail()">
+                        </span>
+                    </div>
+                    <div class="goods-detail-content">
+                        <div class="goods-detail-section">
+                            <div class="slick-carousel-container">
+                                <img src="http://img.weiye.me/zcimgdir/album/file_59c4739d228a2.jpg">
+                            </div>
+                            <div class="group-price" style="display: none;">
+                                <div class="goods-current-price">
+                                    ¥
+                                    <span style="font-weight:bold; font-size:30px;">10~15</span>
+                                </div>
+                                <div class="goods-origin-price">
+                                    <span style="color: #fff;text-decoration:line-through;">¥20~30</span>
+                                </div>
+                                <div class="group-times">
+                                    <div>活动时间</div>
+                                    <div style="line-height:20px;">2017-06-01~2017-10-15</div>
+                                </div>
+                            </div>
+                            <div class="goods-seckill" style="display: block">
+                                <div class="goods-seckill-left">
+                                    <div class="goods-seckill-current">
+                                        <div class="goods-current-price">
+                                            <span>￥&nbsp;</span>
+                                            <b class="js-current-price">25.00</b>
+                                        </div>
+                                    </div>
+                                    <div class="goods-seckill-original">
+                                        <span class="goods-original-price">￥279.00</span>
+                                        <span class="goods-seckill-sign">
+                                            <span class="icon-business-time"></span>
+                                            秒杀商品
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="goods-seckill-right">
+                                    <div class="countdown">
+                                        <label>距结束还剩</label>
+                                        <span class="hours">32495</span>:<span class="minutes">02</span>:<span class="seconds">49</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="goods-header">
+                                <div class="goods-title">邦尼兔 Jellycat 害羞浅棕色邦尼兔 大号38cm</div>
+                                <div class="goods-price goods-goods">
+                                    <div class="goods-current-price">
+                                        <span>￥&nbsp;</span>
+                                        <span class="js-current-price" style="font-size: 18px;">25.00</span>
+                                        <span class="virtualPrice" style="display: none;">￥1~100</span>
+                                    </div>
+                                    <div class="goods-price-discount"></div>
+                                </div>
+                                <div class="goods-models" style="display: none;">
+                                    <dl>
+                                        <dt>颜色</dt>
+                                        <dd>红色、黄色</dd>
+                                    </dl>
+                                    <dl>
+                                        <dt>型号</dt>
+                                        <dd>L、M、S</dd>
+                                    </dl>
+                                </div>
+                                <div class="goods-instruction" style="display: none;">
+                                    <dl>
+                                        <dt>预约说明</dt>
+                                        <br>
+                                        <dd style="color: #999;padding-top: 6px;padding-left: 0px;width: 100%;">更多优惠资讯详情可以打电话咨询哟！</dd>
+                                    </dl>
+                                </div>
+                                <div class="goods-other-info">
+                                    <div>
+                                        库存：
+                                        <span class="goods-all-stock">497</span>
+                                    </div>
+                                    <div>
+                                        运费：
+                                        <span class="express-fee">包邮</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="goods-detail-section" style="padding: 0px 15px;display: none" id="group-rules">
+                            <div class="group-rule">
+                                <div class="group-tag">拼团</div>
+                                <span style="vertical-align:middle;display:inline-block;color:#666;">查看拼团规则</span>
+                                <div class="ico-moon icon-rightarrow" style="color:#ddd;float:right;height: 45px;line-height: 45px;"></div>
+                            </div>
+                            <div class="group-step">
+                                <div class="ico-moon icon-group-join"></div>
+                                <span class="arr">&gt;&gt;</span>
+                                <div class="ico-moon icon-group-pay1"></div>
+                                <span class="arr">&gt;&gt;</span>
+                                <div class="ico-moon icon-group-complete"></div>
+                                <div class="step-description">
+                                    <span>加入拼团或自己开团</span><span>支付货款</span><span>拼团成功分别发货逾期未完成退款</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="groups-wrap" class="goods-detail-section" style="padding: 0px 15px;display: none">
+                            <div class="grouping">进行中的拼团：</div>
+                            <div class="group-item-wrap">
+                                <div class="group-item">
+                                    <img src="http://img.weiye.me/zcimgdir/thumb/t_14966428515934f523ae28a.png">
+                                    <div class="group-item-content">
+                                        <div style="font-weight:bold;">大东</div>
+                                        <div style="color:#666;font-size:12px;">还差<span style="color:red;">5</span>人 剩余20:12:56</div>
+                                    </div>
+                                    <div class="group-item-price">￥20</div>
+                                    <div class="join-group-btn" data-num="" data-token="">去参团</div>
+                                </div>
+                            </div>
+                            <div class="more-group">查看全部拼团 <div class="ico-moon icon-downarrow"></div></div>
+                            <div class="more-group">收起 <div class="ico-moon icon-downarrow" style="transform:rotate(180deg);"></div></div>
+                            <div class="no-group">
+                                <span>暂无进行中的拼团</span><div class="start-group open-group">马上开团</div>
+                            </div>
+                        </div>
+                        <div class="goods-comment-icon goods-show-comments" style="display: none">
+                            <div class="line"></div>
+                            <span class="icon-good-comment goods-ico"></span><span style="display: inline-block;vertical-align:middle;margin-right:3px;">评价</span>
+                            <div class="line"></div>
+                        </div>
+                        <div class="goods-detail-section goods-show-comments" style="display: none" >
+                            <div class="block-item">
+                                <div style="border-bottom:1px solid #f4f4f4;padding-bottom: 8px;">评价 (<span class="goods-comment-count">0</span>)</div>
+                                <div class="comment-item" style="display: block;"></div>
+                                <div style="text-align:center;"><a data-router="commentPage" class="allComment router" style="">查看全部评价</a></div>
+                            </div>
+                        </div>
+                        <div style="padding: 8px;text-align:center;background:#f4f4f4;color:#b2b2b2;font-size:12px;">
+                            <div class="line"></div>
+                            <span class="icon-good-detail goods-ico"></span><span style="display: inline-block;vertical-align:middle;margin-right:3px;">详情</span>
+                            <div class="line"></div>
+                        </div>
+                        <div class="goods-detail-section">
+                            <div class="block-item">
+                                <div style="border-bottom:1px solid #f4f4f4;padding-bottom: 8px;">产品详情</div>
+                                <div class="goods-details">邦尼兔相伴守护童趣，绵柔般亲肤材质，陪伴宝宝的好伙伴，在温暖的午后拥抱着这只如云朵般柔软的小兔子，享受慵懒的下午茶时光，邦尼兔漂亮的长耳朵看上去就像两团甜甜的奶油，看上去美味又可爱！</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="goods-bottom-opt" id="common-bottom" style="display: block;">
+                        <div class="goods-appointment-bottom-bar" style="display: none;">
+                            <div class="flex-sub-box-2">
+                                <div class="goods-opt-item flex-sub-box-2 router" data-router="myOrder">
+                                    <span class="ico-moon icon-notebook" style="line-height: normal;margin: 0;"></span>
+                                    <div>订单</div>
+                                </div>
+                                <div class="goods-opt-item flex-sub-box-2 router" data-router="appHomepage">
+                                    <span class="ico-moon icon-store2"></span>
+                                    <div>店铺</div>
+                                </div>
+                            </div>
+                            <div class="btn btn-orange make-appointment flex-sub-box-2">去预约</div>
+                        </div>
+                        <div class="goods-bottom-bar">
+                            <div class="flex-sub-box-3">
+                                <div class="goods-opt-item flex-sub-box-2 router" data-router="shoppingCart">
+                                    <span class="ico-moon icon-shoppingcart"></span>
+                                    <div>购物车</div>
+                                </div>
+                                <div class="goods-opt-item flex-sub-box-2 router" data-router="appHomepage">
+                                    <span class="ico-moon icon-store2"></span>
+                                    <div>店铺</div>
+                                </div>
+                            </div>
+                            <div class="flex-sub-box-3">
+                                <label v-on:click="addMyCar()"class="btn btn-yellow add-to-shoppingcart">加入购物车</label>
+                            </div>
+                            <div class="flex-sub-box-3">
+                                <label v-on:click="purchase()" class="btn btn-orange buy-goods-directly">立即购买</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="goods-bottom-opt" id="group-bottom" style="display: none    ">
+                        <div class="flex-sub-box-2">
+                            <label class="btn buy-goods-directly" style="background-color:#f33c52;">单独购买</label>
+                        </div>
+                        <div class="flex-sub-box-2">
+                            <label class="btn open-group" style="background-color:#d0011b;">马上开团</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <mt-popup v-model="popupVisible" position="bottom" id="payDialog">
+            <div class="page-bottom-dialog">
+                <div class="page-bottom-content" style="display: block;">
+                    <div class="pay-close-dialog page-dialog-close" v-on:click="closeAddMyCar()"><span>×</span></div>
+                    <div class="dialog-block-item dialog-goods-info">
+                        <div class="thumb">
+                            <div class="thumb-wrap">
+                                <img class="pay-goods-cover" alt="" src="http://img.weiye.me/zcimgdir/album/file_59c4739d228a2.jpg">
+                            </div>
+                        </div>
+                        <div class="pay-goods-baseinfo">
+                            <p class="pay-goods-title ellipsis">邦尼兔 Jellycat 害羞浅棕色邦尼兔 大号38cm</p>
+                            <div class="pay-goods-price">
+                                <div class="pay-current-price">
+                                    <span class="">￥</span><b class="js-goods-price">25.00</b>
+                                    <span class="virtualPrice" style="display: none;"></span>
+                                </div>
+                                <!-- <div class="pay-original-price">淘价：￥953.00</div> -->
+                            </div>
+                            <div class="pay-checked-text clearfix" style="display: none;"></div>
+                        </div>
+                    </div>
+                    <div class="dialog-block-item goods-some-model" style="display: none;">
+                        <div class="pay-goods-models"></div>
+                    </div>
+                    <div class="dialog-block-item" style="padding-left:10px;padding-right:10px;">
+                        <dl class="payDialog-goods-num clearfix"><dt>数量</dt><dd class="pull-right"><span class="pull-left tostoreHide">库存 <span class="pay-goods-stock">497</span></span>
+                            <div class="quantity pull-left">
+                                <span class="minus disabled" type="button" disabled="true"></span><input class="pay-buy-count" type="text" value="1"><span class="plus" type="button"></span>
+                                <div class="response-area response-area-minus"></div>
+                                <div class="response-area response-area-plus"></div>
+                            </div></dd><span class="payDialog-buy-limit">（限购1件）</span></dl>
+                    </div>
+                    <div class="dialog-box-item payDialog-normal">
+                        <div class="btn btn-block btn-yellow pay-add-to-shoppingcart" style="display: block;">加入购物车</div>
+                        <div class="btn btn-block btn-orange pay-buy-next" style="display: none;">下一步</div>
+                    </div>
+                    <div class="dialog-box-item payDialog-list-shopping" style="display: none;">
+                        <div class="btn btn-block btn-yellow pay-add-to-shoppingcart">加入购物车</div>
+                        <div class="btn btn-block btn-orange pay-buy-next">立即购买</div>
+                    </div>
+                </div>
+            </div>
+        </mt-popup>
+    </div>
+    <script src="/static/design/secKill/goodsDetail.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+html {
+    font-family: Arial,'微软雅黑','Microsoft Yahei';
+    font-size: 14px;
+    -ms-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+html, body {
+    width: 100%;
+    font-size: 14px;
+    color: #444;
+    background-repeat: repeat;
+    overflow-x: hidden;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-attachment: fixed;
+}
+#app header{
+    position: relative;
+    margin-bottom: 8%;
+    line-height: 50px;
+    font-size: 16px;
+    text-align: center;
+    color: #fff;
+    background-color: #08a2e8;
+}
+.login-content{
+    width: 80%;
+    margin: 0px auto;
+}
+.login-btn{
+    margin-top: 5px;
+}
+.mint-field-core{
+    font-size: 14px;
+}
+.mint-field-core{
+    border: 1px solid #ddd;
+    text-indent: 10px;
+    border-radius: 3px;
+    box-shadow: none;
+}
+input {
+    line-height: 20px;
+    padding: 6px 0;
+    outline: none;
+}
+.mint-field-other{
+    margin-left: 5px;
+}
+.mint-cell-wrapper{
+    background-image: none
+}

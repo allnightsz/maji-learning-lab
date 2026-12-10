@@ -1,0 +1,45 @@
+$primary: #2467bd;
+$tint: #edf5ff;
+
+#app .course > .content { background-color: #f3f7fc; }
+
+#app .navbar {
+  border-bottom: 1px solid #d9e5f1;
+  .maji-wordmark {
+    display: block;
+    padding: 0 10px;
+    color: $primary;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 33px;
+    letter-spacing: .06em;
+  }
+  .el-menu-item .router-link-active { color: $primary; }
+}
+#app .el-button--primary:not(.is-plain):not(.is-disabled) {
+  background-color: $primary;
+  border-color: $primary;
+  &:hover, &:focus { background-color: #205aa6; border-color: #205aa6; }
+}
+#app .el-input__inner:focus, #app .el-textarea__inner:focus { border-color: $primary; }
+#app .el-table thead th { background-color: $tint; color: #294761; }
+#app .el-tabs__active-bar { background-color: $primary; }
+#app .el-tabs__item.is-active, #app .el-tabs__item:hover { color: $primary; }
+#app .mycourse .el-tabs__item.is-active, #app .mycourse .el-tabs__item:hover,
+#app .courselist .item .c_btn .el-button {
+  color: $primary;
+  background-color: $tint;
+}
+#app .courselist .item .c_btn .el-button:hover { border-color: $primary; }
+
+@media (max-width: 700px) {
+  #app .course { display: block; height: auto; }
+  #app .course .leftmenu, #app .course .content { width: 100%; height: auto; }
+  #app .course .userinfo .pic { padding: 12px 0 0; }
+  #app .course .userinfo .pic img { width: 46px; height: 46px; }
+  #app .course .userinfo .username { font-size: 16px; padding-top: 4px; }
+  #app .course .userinfo .grad { padding-bottom: 8px; }
+  #app .course .leftnav ul { display: flex; overflow-x: auto; }
+  #app .course .leftnav li { flex-shrink: 0; height: auto; line-height: 38px; font-size: 14px; }
+  #app .course .leftnav a { padding: 0 12px; }
+}

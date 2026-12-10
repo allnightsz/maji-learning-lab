@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.training.mapper.CodeMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.training.entity.Code">
+        <id column="id" property="id" />
+        <result column="js_library" property="jsLibrary" />
+        <result column="css_library" property="cssLibrary" />
+        <result column="html" property="html" />
+        <result column="html_config" property="htmlConfig" />
+        <result column="js" property="js" />
+        <result column="js_config" property="jsConfig" />
+        <result column="css" property="css" />
+        <result column="css_config" property="cssConfig" />
+        <!--<result column="tenant_id" property="tenantId" />-->
+        <!--<result column="creation_time" property="creationTime" />-->
+        <!--<result column="creator_user_id" property="creatorUserId" />-->
+        <!--<result column="last_modification_time" property="lastModificationTime" />-->
+        <!--<result column="last_modefier_user_id" property="lastModefierUserId" />-->
+        <!--<result column="is_deleted" property="isDeleted" />-->
+        <!--<result column="deleter_user_id" property="deleterUserId" />-->
+        <!--<result column="deletion_time" property="deletionTime" />-->
+    </resultMap>
+
+
+
+
+<!--<select id="selectList" resultMap="BaseResultMap">-->
+    <!--select * from t_code-->
+<!--</select>-->
+    <select id="selectByAssignmentSubmitId" resultMap="BaseResultMap">
+        select a.html,a.html_config,a.js,a.js_config,a.css,a.css_config
+        from t_code a
+        left join t_training t on t.code_id = a.id
+        left join t_assignment_submit tas on tas.training_id = t.id
+        where a.is_deleted = 0 and tas.id = #{id}
+    </select>
+
+
+</mapper>

@@ -1,0 +1,150 @@
+
+                  body{
+                      background-color:  #e9e9e9;
+                  }
+.CollageBox{
+    background-color:  #e9e9e9 !important;
+    font-family: Arial, 微软雅黑, "Microsoft Yahei" !important ;
+    height: 100%;
+}
+.CollageNav{
+    height: 43px;
+    line-height: 40px;
+    width: 50%;
+    min-width: 75px;
+    display: inline-block;
+    text-align: center;
+    font-family: Arial, 微软雅黑, "Microsoft Yahei";
+}
+.mint-navbar {
+    background-color: #e9e9e9;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    text-align: center;
+}
+.mint-tab-item-label {
+    color: inherit;
+    font-size: 14px;
+    line-height: 40px;
+}
+.mint-navbar .mint-tab-item.CollageNav.is-selected {
+    color:black;
+    background-color: white;
+    height: 40px;
+    border-bottom: 3px solid #e9e9e9;
+}
+.CollageNavChild{
+    background-color: white;
+    height: 38px;
+    min-width: 70px;
+}
+.mint-navbar .mint-tab-item.CollageNavChild.is-selected {
+    border-bottom: 2px solid #d0021b;
+    height: 36px;
+    color: black;
+    background-color: white;
+    margin-bottom: -3px;
+}
+.mint-tab-container {
+    height: 40px;
+    position: relative;
+}
+.mint-navbar .mint-tab-item {
+    padding: 0px;
+}
+.orders{
+    min-height: 150px;
+    background: #fff;
+    margin-top: 5px;
+    padding: 10px 20px;
+}
+.orders .head {
+    height: 25px;
+    line-height: 25px;
+    font-size: 13px;
+}
+.orders .head .order-time {
+    float: left;
+}
+.orders .head .order-status {
+    float: right;
+    color: #d0021b;
+}
+.orders .goods-wrap {
+    height: 70px;
+    background: #f7f7f7;
+    padding: 10px;
+    overflow: hidden;
+}
+.goods-detail{
+    border-bottom: 1px solid #eeeeee;
+}
+.goods-detail .goods-wrap {
+    height: 70px;
+    background: #f7f7f7;
+    padding: 10px;
+    overflow: hidden;
+}
+.goods-detail .goods-wrap img {
+    height: 70px;
+    width: 70px;
+    float: left;
+}
+.goods-detail .goods-wrap .middle {
+    float: left;
+    margin-left: 10px;
+    padding-top: 10px;
+    font-size: 14px;
+}
+.goods-detail .goods-wrap .middle .goods-name {
+    margin-bottom: 10px;
+}
+.goods-detail .goods-wrap .middle .goods-spec {
+    color: #c2c2c2;
+    font-size: 13px;
+}
+.goods-detail .goods-wrap .price {
+    float: right;
+    padding-top: 10px;
+    text-align: right;
+}
+.goods-detail .goods-wrap .price .origin-price {
+    text-decoration: line-through;
+    color: #c2c2c2;
+}
+.goods-detail .goods-wrap .price .num {
+    text-align: right;
+    color: #c2c2c2;
+}
+.goods-detail .group-info {
+    padding: 5px;
+    font-size: 13px;
+}
+.goods-detail .group-info div {
+    margin-bottom: 5px;
+}
+.order-info {
+    border-bottom: 1px solid #eeeeee;
+    padding: 10px 0;
+    text-align: right;
+    font-size: 12px;
+}
+.order-btn {
+    text-align: right;
+    margin-top: 12px;
+}
+.order-btn .btn-style {
+    border-radius: 30px;
+    margin-left: 10px;
+    height: 30px;
+}
+.no-more {
+    height: 50px;
+    color: #c2c2c2;
+    text-align: center;
+    line-height: 50px;
+}
+.tab-height {
+    height: 100%;
+}

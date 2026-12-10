@@ -1,0 +1,25 @@
+.page {
+    min-height: 495px;
+}
+.page {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+.zShow {
+    display: block!important;
+}
+.group-rules-wrap .wrap {
+    padding: 20px;
+}
+.group-rules-wrap .title {
+    font-weight: bold;
+    margin: 20px 0;
+}
+.group-rules-wrap .content {
+    margin: 20px 0;
+    font-size: 14px;
+    color: #666;
+    line-height: 20px;
+}

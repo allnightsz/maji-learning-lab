@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+<link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+
+<script src="/static/design/pre/vue/vue.js"></script>
+<script src="/static/design/pre/mint-ui/index.js"></script>
+<script src="/static/design/pre/axios.js"></script>
+<body>
+<div id="app">
+    <div class="left">
+        <mt-navbar v-model="selected">
+            <mt-tab-item id="1">页面</mt-tab-item>
+            <mt-tab-item id="2">机型</mt-tab-item>
+
+        </mt-navbar>
+        <mt-tab-container v-model="selected">
+            <mt-tab-container-item id="1">
+                <ul class="phone-type">
+                    <li :class="[i==pageIndex?'active':'']" v-for="(page,i) in pages" @click="selectPage(i)">{{page.name}}</li>
+                </ul>
+            </mt-tab-container-item>
+            <mt-tab-container-item id="2">
+                <ul class="phone-type">
+                    <li :class="[i==index?'active':'']" v-for="(phone,i) in phones" @click="selectPhone(i)">{{phone.name}}</li>
+                </ul>
+            </mt-tab-container-item>
+        </mt-tab-container>
+    </div>
+    <div class="center">
+        <div class="vphone" :style="phoneStyle">
+            <div class="phone-container" :style="positionStyle">
+                <div class="phone-header"></div>
+                <div class="phone-body">
+                    <iframe :src="src"></iframe>
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+    <div class="right">
+        <h4>App名称</h4>
+        <hr />
+        <div class="rpanel">
+            <label>模板简介：</label>校园小程序主要展示了校园周边服务，将校园资源整合，例如招聘会、校园新闻、学生会、周边吃喝玩乐，符合当代在校大学生的个性化服务；小程序主要使用了多商家组件及社区组件等等
+
+        </div>
+        <div class="rpanel">
+            <label>主要组件：</label>多商家、社区列表、图片、文本、动态列表、分类、商品列表
+
+        </div>
+        <div class="rpanel">
+            <label>适用行业：</label><i>美食</i><i>娱乐</i><i>教育</i>
+
+        </div>
+        <div class="rpanel">
+            <label>模板价格：</label>
+            <i>体验版:￥0</i>
+            <i>基础版:￥0</i>
+            <i>高级版:￥0</i>
+            <i>尊享版:￥0</i>
+        </div>
+        <div class="rpanel ercode">
+
+            <div class="erbg">
+                <img :src="ercode" style="width:140px;height:140px;" />
+            </div>
+
+
+
+            <br />
+            扫码预览
+        </div>
+
+
+
+
+    </div>
+
+
+
+</div>
+
+<script>
+    const applicationid='$!{applicationid}'
+
+    const phones = [
+        {
+            name: 'iPhone 6 Plus',
+            style: {
+                backgroundImage: 'url(/static/design/pre/phone/6s.png)',
+                width: '330px',
+                height: '675px'
+            },
+            position: {
+                top: '60px',
+                left: '10px',
+                right: '10px',
+                bottom: '75px'
+            }
+
+        },
+        {
+            name: 'iPhone 5s',
+            style: {
+                backgroundImage: 'url(/static/design/pre/phone/5s.png)',
+                width: '320px',
+                height: '668px'
+            },
+            position: {
+                top: '95px',
+                left: '25px',
+                right: '21px',
+                bottom: '93px'
+            }
+
+        },
+        {
+            name: '三星Note 4',
+            style: {
+                backgroundImage: 'url(/static/design/pre/phone/note4.png)',
+                width: '350px',
+                height: '665px'
+            },
+            position: {
+                top: '58px',
+                left: '14px',
+                right: '15px',
+                bottom: '49px'
+            }
+
+
+        },
+        {
+            //p8
+            name: '华为P8',
+            style: {
+                backgroundImage: 'url(/static/design/pre/phone/p8.png)',
+                width: '320px',
+                height: '650px'
+
+            },
+            position: {
+                top: '60px',
+                left: '4px',
+                right: '3.5px',
+                bottom: '51px'
+            }
+
+        },
+        {
+            //mi4
+            name: '小米M4',
+            style: {
+                backgroundImage: 'url(/static/design/pre/phone/mi4.png)',
+                width: '320px',
+                height: '650px'
+            },
+            position: {
+                top: '60px',
+                left: '13px',
+                right: '13px',
+                bottom: '36px'
+            }
+
+
+        },
+        {
+            //ipad-air
+            name: 'iPad Air 2',
+            style: {
+                backgroundImage: 'url(/static/design/pre/phone/ipad-air.png)',
+                width: '470px',
+                height: '670px'
+            },
+            position: {
+                top: '58px',
+                left: '28px',
+                right: '26px',
+                bottom: '58px'
+            }
+
+        }
+
+    ]
+
+
+    var vue = new Vue({
+        el: "#app",
+        data: {
+            index: 0,
+            pageIndex:0,
+            selected: '1',
+            phones: phones,
+            pages:[],
+            ercode:'/static/design/pre/img/load.gif'
+        },
+        created(){
+            const self=this;
+
+            axios.post('/Desgin/getpages?applicationid='+applicationid,{}).then(function (response) {
+                self.pages=response.data;
+            })
+            axios({
+                method:'POST',
+                url:'/Desgin/ercode?applicationid='+applicationid,
+                responseType:'blob'
+            }).then(function (response) {
+                self.ercode= URL.createObjectURL(response.data);
+            })
+
+        },
+        methods: {
+            selectPhone(index) {
+                this.index = index;
+            },
+            selectPage(index) {
+                this.pageIndex = index;
+            }
+        },
+        computed: {
+            phoneStyle() {
+                return this.phones[this.index].style;
+            },
+            positionStyle() {
+                return this.phones[this.index].position;
+            },
+            src() {
+                return  "/Desgin/preview?applicationid=" + applicationid + "&i="+this.pageIndex;
+            }
+        }
+    })
+
+</script>
+<style>
+    body{margin:0px;}
+    h4{margin-top:0px;}
+    #app{display:flex;justify-content:center;align-items:center;width:100%;position:absolute;bottom:0px;top:0px;flex-flow:row nowrap;}
+    .left{width:300px;height:500px;box-shadow:1px 0px 12px 2px #aaa;border-radius:15px;}
+    .center{width:500px;height:700px;}
+    .right{width:400px;height:500px;}
+    .vphone{background-repeat:no-repeat;background-size:cover;margin:0px auto;position:relative;}
+    .phone-header{background-image:url(/static/design/pre/phone/phone-head.jpg);background-repeat:no-repeat;background-size:cover;height:60px;flex-grow:0;}
+    .phone-body{flex-grow:1;display:flex;flex-flow:column nowrap;}
+    .phone-body > iframe{border:none;flex-grow:1;}
+    .phone-container{background-color:#ffffff;position:absolute;overflow-x:hidden;display:flex;flex-flow:column nowrap;}
+    .phone-type{padding:0px;}
+    .phone-type > li{display:block;border-bottom:1px solid #c6c6c6;line-height:40px;height:40px;padding-left:20px;color:#666;font-size:14px;}
+    .phone-type > li.active{border:1px solid #26a2ff;box-shadow:0px 1px 1px 0px #26a2ff;color:#26a2ff;}
+    .phone-type > li:hover{background-color:#f7f7f7;}
+    .phone-type > li.active:hover{background-color:#ffffff;}
+    .mint-navbar .mint-tab-item.is-selected{border-bottom:1px solid #26a2ff}
+    .mint-navbar{border-top-left-radius:15px;border-top-right-radius:15px;}
+    .rpanel{font-size:13px;line-height:23px;margin-top:30px;}
+    .rpanel > label{color:rgb(159,159,159);}
+    .rpanel> i{display:inline-block;padding:1px 5px;background-color:rgb(232,239,242);color:rgb(150,161,166);margin-right:5px;font-style:normal;font-size:12px;border-radius:5px;}
+    .ercode{text-align:center;}
+    .erbg{display: inline-block;height: 210px; width: 210px;background-image:url("/static/design/pre/img/defaultcode.jpg");background-size: 100% 100%;}
+    .erbg img{margin: 49px 50px 0px 34px; border-radius: 5px;}
+</style>
+</body>
+</html>

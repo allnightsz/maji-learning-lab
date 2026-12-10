@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>用户中心</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+    <link rel="stylesheet" href="/static/design/usercenter/userCenter.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div id="page10003" class="page zShow" style="padding-bottom: 48px;">
+            <div class="ele-container">
+                <div class="user-center usercenter-mode1 background-ele with-horizontal-div" style="opacity: 1; color: rgb(255, 255, 255); margin-top: 0px; font-size: 16px; height: auto;">
+                    <div class="show-div" style="background-color: rgb(65, 65, 65);" v-on:click="goLogin()">
+                        <span class="empty-span"></span>
+                        <img class="cover-thumb" src="http://cdn.jisuapp.cn/zhichi_frontend/static/pc2/common/images/portrait.jpg">
+                        <span class="nickname">请先登录</span>
+                        <span class="icon-rightarrow">
+                            <img slot="icon" src="/static/icon/goahead.png"  width="20" height="17">
+                        </span>
+                    </div>
+                    <div class="horizontal-div">
+                        <div class="horizontal-router-container1">
+                            <mt-cell title="我的订单">
+                                <img slot="icon" src="/static/icon/notebook.png"  width="20" height="17">
+                            </mt-cell>
+                            <mt-cell title="收货地址">
+                                <img slot="icon" src="/static/icon/address.png"  width="20" height="17">
+                            </mt-cell>
+                            <mt-cell title="购物车">
+                                <img slot="icon" src="/static/icon/shoppingcart.png"  width="20" height="17">
+                            </mt-cell>
+                            <mt-cell title="系统通知">
+                                <img slot="icon" src="/static/icon/notify.png"  width="20" height="17">
+                            </mt-cell>
+                            <mt-cell title="会员卡">
+                                <img slot="icon" src="/static/icon/member.png"  width="20" height="17">
+                            </mt-cell>
+                            <mt-cell title="优惠券">
+                                <img slot="icon" src="/static/icon/coupon.png"  width="20" height="17">
+                            </mt-cell>
+                            <mt-cell title="积分">
+                                <img slot="icon" src="/static/icon/bonuspoints.png"  width="20" height="17">
+                            </mt-cell>
+                            <mt-cell title="储值金">
+                                <img slot="icon" src="/static/icon/money.png"  width="20" height="17">
+                            </mt-cell>
+                            <mt-cell title="我的拼团" to="../Collage/test">
+                                <img slot="icon" src="/static/icon/collage.png"  width="20" height="17">
+                            </mt-cell>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="/static/design/usercenter/userCenter.js"></script>
+</body>
+</html>

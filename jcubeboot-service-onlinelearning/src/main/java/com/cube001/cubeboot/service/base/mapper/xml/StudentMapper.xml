@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.base.mapper.StudentMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.base.entity.Student">
+        <id column="id" property="id" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+        <result column="grade_id" property="gradeId" />
+        <result column="sex" property="sex" />
+        <result column="contact" property="contact" />
+        <result column="birthday" property="birthday" />
+        <result column="email" property="email" />
+        <result column="profession_id" property="professionId" />
+        <result column="address" property="address" />
+        <result column="nation" property="nation" />
+        <result column="nationality" property="nationality" />
+        <result column="politics" property="politics" />
+        <result column="education" property="education" />
+        <result column="idnumber" property="idnumber" />
+        <result column="schooling_length" property="schoolingLength" />
+        <result column="img_url" property="imgUrl" />
+        <result column="linkman" property="linkman" />
+        <result column="linkman_contact" property="linkmanContact" />
+        <result column="linkman_relation" property="linkmanRelation" />
+        <result column="continuous_day" property="continuousDay" />
+        <result column="max_day" property="maxDay" />
+        <result column="user_id" property="userId"/>
+    </resultMap>
+    
+    <resultMap id="WithGradeMap" type="com.cube001.cubeboot.base.entity.Student" extends="BaseResultMap">
+        <association property="grade" javaType="com.cube001.cubeboot.base.entity.Grade">
+            <result column="b_name" property="name" />
+            <result column="year" property="year" />
+        </association>
+        <association property="profession" javaType="com.cube001.cubeboot.base.entity.Profession">
+            <result column="c_name" property="name" />
+        </association>
+        <association property="user" javaType="com.cube001.cubeboot.core.authorization.entity.User">
+            <id column="u_id" property="id" />
+            <result column="u_userName" property="userName" />
+            <result column="u_emailAddress" property="emailAddress"/>
+            <result column="u_emailConfirmed" property="emailConfirmed"/>
+            <result column="u_phoneNumber" property="phoneNumber"/>
+            <result column="u_phoneNumberConfirmed" property="phoneNumberConfirmed"/>
+        </association>
+    </resultMap>
+    <resultMap id="WithGradeAndProfessionMap" type="com.cube001.cubeboot.base.entity.Student" extends="BaseResultMap">
+        <association property="grade" javaType="com.cube001.cubeboot.base.entity.Grade">
+            <result column="b_name" property="name" />
+            <result column="year" property="year" />
+        </association>
+        <association property="profession" javaType="com.cube001.cubeboot.base.entity.Profession">
+            <result column="c_name" property="name" />
+        </association>
+    </resultMap>
+    <!-- 查询所有学生的学习情况记录 -->
+    <resultMap id="WithDepartmentAndGradeMap" type="com.cube001.cubeboot.base.entity.Student" extends="BaseResultMap">
+        <association property="grade" javaType="com.cube001.cubeboot.base.entity.Grade">
+            <result column="g_name" property="name" />
+        </association>
+    </resultMap>
+
+    <sql id="field">
+        a.id,a.code,a.name,a.grade_id,a.sex,a.contact,a.birthday,a.email,a.user_id,
+        a.profession_id,a.address,a.nation,a.nationality,
+        a.politics,a.education,a.idnumber,a.schooling_length,a.img_url,
+        a.linkman,a.linkman_contact,a.linkman_relation,b.name as b_name,
+        b.year,c.name as c_name,
+        u.id as u_id,u.userName as u_userName,u.emailAddress as u_emailAddress,
+        u.emailConfirmed as u_emailConfirmed,u.phoneNumber as u_phoneNumber, u.phoneNumberConfirmed as u_phoneNumberConfirmed
+    </sql>
+
+    <sql id="select">
+        select <include refid="field"/>
+        from t_base_student a
+        left join t_base_grade b on a.grade_id=b.id and b.is_deleted=0
+        left join t_base_profession c on a.profession_id=c.id and c.is_deleted=0
+        left join sys_user u on a.user_id=u.id
+    </sql>
+
+    <select id="get" resultMap="WithGradeMap">
+        <include refid="select"/>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="page" resultMap="WithGradeMap" >
+        <include refid="select"/>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="list" resultMap="WithGradeMap">
+        <include refid="select"/>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <!--根据身份证号、学号、姓名查询学生-->
+    <select id="getStudent" resultType="com.cube001.cubeboot.base.entity.Student">
+        select s.id,s.img_url as imgUrl,s.name from  t_base_student s where s.name like CONCAT('%',#{name},'%') or s.code like CONCAT('%',#{code},'%') or s.idnumber like CONCAT('%',#{idnumber},'%');
+    </select>
+
+    <select id="getStudentByUserId" resultMap="WithGradeAndProfessionMap">
+        select a.*,
+        b.name as b_name,c.name as c_name
+        from t_base_student a
+        left join t_base_grade b on a.grade_id = b.id
+        left join t_base_profession c on a.profession_id = c.id
+        where a.is_deleted=0 and a.user_id = #{userId}
+    </select>
+
+    <!--<select id="getStudentByUserId" parameterType="java.lang.Long" resultType="com.cube001.cubeboot.base.entity.Student">-->
+        <!--select * from t_base_student where is_deleted=0 and user_id = #{userId}-->
+    <!--</select>-->
+</mapper>

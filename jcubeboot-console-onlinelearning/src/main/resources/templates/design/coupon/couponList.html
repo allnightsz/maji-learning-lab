@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>我的优惠券</title>
+
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/coupon/couponList.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <mt-navbar fixed v-model="selected">
+        <mt-tab-item id="1">全部</mt-tab-item>
+        <mt-tab-item id="2">未使用</mt-tab-item>
+        <mt-tab-item id="3">已使用</mt-tab-item>
+        <mt-tab-item id="4">已失效</mt-tab-item>
+    </mt-navbar>
+    <div style="height:46px;"></div>
+    <mt-tab-container v-model="selected">
+        <mt-tab-container-item id="1">
+            <div onclick="window.location.href='/AppDesign/Coupon/CouponDetail'" v-for="(item,index) in couponItems" class="coupon-item">
+                 <div v-bind:style="borderColor(item)" class="cou-top">
+                    <div class="cou-info">
+                        <div class="name-info">{{item.name}}</div>
+                        <div class="use-info">使用条件：{{item.use}}</div>
+                    </div>
+                    <div class="cou-bg">
+                        <div v-bind:style="bgColor(item)" class="bg-cir"></div>
+                           <div class="bg-word">{{item.type}}</div>
+                    </div>
+                    <button v-bind:style="bgColor(item)" v-on:click.stop="leadCoupon(item.id)" class="cou-btn">立即使用</button>
+                </div>
+                <div class="cou-bottom">
+                    <div>有效期 2017-12-21至2019-12-21   00:00-23:59</div>
+                </div>
+            </div>
+        </mt-tab-container-item>
+        <mt-tab-container-item id="2">
+            
+        </mt-tab-container-item>
+        <mt-tab-container-item id="3">
+            
+        </mt-tab-container-item>
+        <mt-tab-container-item id="4">
+            
+        </mt-tab-container-item>
+    </mt-tab-container>
+</div>
+<script src="/static/design/coupon/couponList.js"></script>
+</body>
+</html>

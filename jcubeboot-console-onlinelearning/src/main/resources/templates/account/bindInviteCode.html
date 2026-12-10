@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>绑定邀请码-码迹店铺管理系统</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/bootstrap.css" />
+    <link rel="stylesheet" type="text/css" href="/static/css/style.css" />
+    <link rel="stylesheet" href="/static/css/iconfont.css">
+    <link rel="stylesheet" href="/static/css/dk-style.css">
+    <link rel="stylesheet" href="/static/script/layui/css/layui.css">
+    <script type="text/javascript" src="/static/script/jquery-1.12.3.min.js"></script>
+    <script type="text/javascript" src="/static/script/jquery.SuperSlide.2.1.1.js"></script>
+    <script type="text/javascript" src="/static/script/bootstrap.min.js"></script>
+    <script type="text/javascript" src="/static/script/avalon.js"></script>
+    <script type="text/javascript" src="/static/script/layui/layui.js"></script>
+</head>
+
+<body>
+<div class="registerBox">
+    <nav class="navbar navbar-default">
+        <div class="container clearfix">
+            <div class="navbar-header">
+                <a class="navbar-brand" style="padding:10px 0;" href="/"><img src="/static/images/logotext.png" alt="创智"></a>
+                <p class="dk-inline-block">欢迎注册</p>
+            </div>
+            <div class="dk-fr dk-mr20" style="line-height: 66px;">
+                <span class="">已有账号？</span>
+                <button class="layui-btn layui-btn-normal layui-btn-sm">登陆</button>
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        @if(bindSuccess!=null && bindSuccess){
+           <div style="margin-top: 30px;text-align: center; font-size: 16px;">绑定成功，<span id="waiteSecend">3</span>秒后跳转到首页 <a href="/" style="color: blue;text-decoration: underline;">立即跳转</a> </div>
+           <script>
+               $(function () {
+                   var totalSecend=3;
+                   var timeOut=setInterval(function () {
+                       $("#waiteSecend").html(totalSecend);
+                       if(totalSecend<=0)
+                       {
+                           window.location.href="/";
+                       }
+                       totalSecend--;
+                   },1000)
+               })
+           </script>
+        @}else{
+        <form id="regform" class="layui-form dk-p20 w40" style="margin:50px auto;" action="" method="post" lay-filter="regform">
+            <div>
+                <h3 style="color: red;margin-bottom: 20px;">您尚未获得创建店铺权限，请输入您的注册邀请码，完成绑定后将可以创建店铺。</h3>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label"><i class="dk-f-red">*</i>邀请码：</label>
+                <div class="layui-input-block">
+                    <input type="text" name="inviteCode" lay-verify="required" placeholder="请输入邀请码" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div style="color: red;text-align: center;">
+                @if(has(error)){
+                $[error]
+                @}
+            </div>
+
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <button id="submitBtn" class="layui-btn" lay-submit lay-filter="reg">立即绑定</button>
+                </div>
+            </div>
+        </form>
+        @}
+    </div>
+    @include("/inc/footer.html"){};
+</div>
+<script>
+    $(function () {
+
+    });
+    layui.use('form', function() {
+        var form = layui.form;
+    });
+</script>
+</body>
+
+</html>

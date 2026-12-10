@@ -1,0 +1,83 @@
+@var htmlPart = {
+<div class="main" ms-controller="bindUser" style="overflow-x: hidden;">
+    <p class="title">选择你的身份</p>
+    <div class="weui-flex select-item">
+        <div class="weui-flex__item">
+            <div class="select-icon" ms-class="[loginform.type==1 && 'active']" ms-on-click="changeType(1)">
+                <div class="img"><img src="/static/images/signin_img_teacher_per.png" alt=""></div>
+                <span>我是教师</span>
+            </div>
+        </div>
+        <div class="weui-flex__item">
+            <div class="select-icon" ms-class="[loginform.type==2 && 'active']" ms-on-click="changeType(2)">
+                <div class="img"><img src="/static/images/signin_img_student_nor.png" alt=""></div>
+                <span>我是学生</span>
+            </div>
+        </div>
+        <div class="weui-flex__item">
+            <div class="select-icon" ms-class="[loginform.type==3 && 'active']" ms-on-click="changeType(3)">
+                <div class="img"><img src="/static/images/signin_img_enterprise_nor.png" alt=""></div>
+                <span>我是企业</span>
+            </div>
+        </div>
+    </div>
+    <form class="loginform">
+        <div class="form-item">
+            <input class="form-item-input" ms-duplex="loginform.userName" placeholder="请输入用戶名" type="text" autocomplete="off" />
+        </div>
+        <div class="form-item password">
+            <input class="form-item-input" ms-duplex="loginform.password" placeholder="请输入密码" type="password" autocomplete="off" />
+            <!--<p class="text"><a>忘记密码？</a></p>-->
+        </div>
+        <div class="form-item">
+            <a ms-on-click="login" class="weui-btn b-blue">立即绑定</a>
+        </div>
+    </form>
+</div>
+<script>
+    var vm = avalon.define({
+        $id: "bindUser",
+        loginform:{
+            type:1,
+            userName:'',
+            password:'',
+            strType:'$[type]'
+        },
+        changeType:function(value){
+            this.loginform.type = value;
+        },
+        login:function () {
+            if(this.loginform.userName=='' || this.loginform.password==''){
+                $.toast("用户名及密码不能为空！",'text');
+                return
+            }
+            $.showLoading("绑定用户中");
+            $.ajax({
+                url : "/account/wechatLogin",
+                type : "post",
+                data: JSON.stringify(this.loginform),
+                contentType: "application/json",
+                success : function(result){
+                    $.hideLoading();
+                    if(result.success){
+                        window.location.href = "/account/bindUserSuccess";
+                    }
+                    else{
+                        $.alert(result.data,"提示",function(){})
+                    }
+                },
+                error:function(){
+                    $.hideLoading();
+                    $.toast("绑定失败！", "forbidden");
+                }
+            });
+        }
+    });
+    $('input').on('blur',function(){
+        setTimeout(function(){
+            window.scrollTo(0, 0)
+        },100)
+    })
+</script>
+@};
+@include("/inc/wechatLayout.html",{title:"用户绑定",htmlSection:htmlPart,headSection:null}){};

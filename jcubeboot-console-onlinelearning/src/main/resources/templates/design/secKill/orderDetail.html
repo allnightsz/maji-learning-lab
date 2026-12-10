@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+    <link rel="stylesheet" href="/static/design/secKill/orderDetail.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div id="myOrder" class="myOrder-wrap page zShow">
+            <mt-navbar v-model="selected">
+                <mt-tab-item id="1">全部</mt-tab-item>
+                <mt-tab-item id="2">待付款</mt-tab-item>
+                <mt-tab-item id="3">待发货</mt-tab-item>
+                <mt-tab-item id="4">待收货</mt-tab-item>
+                <mt-tab-item id="5">待评价</mt-tab-item>
+            </mt-navbar>
+
+            <!-- tab-container -->
+            <mt-tab-container v-model="selected">
+                <mt-tab-container-item id="1">
+                    1
+                </mt-tab-container-item>
+                <mt-tab-container-item id="2">
+                    2
+                </mt-tab-container-item>
+                <mt-tab-container-item id="3">
+                    3
+                </mt-tab-container-item>
+                <mt-tab-container-item id="4">
+                    4
+                </mt-tab-container-item>
+                <mt-tab-container-item id="5">
+                    5
+                </mt-tab-container-item>
+            </mt-tab-container>
+        </div>
+    </div>
+    <script src="/static/design/secKill/orderDetail.js"></script>
+</body>
+</html>

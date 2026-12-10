@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.course.mapper.ExerciseMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.course.entity.Exercise">
+        <id column="id" property="id" />
+        <result column="course_id" property="courseId" />
+        <result column="name" property="name" />
+        <result column="knowledge" property="knowledge" />
+        <result column="category" property="category" />
+        <result column="complexity" property="complexity" />
+        <result column="sort" property="sort" />
+        <result column="logo" property="logo" />
+        <result column="join_number" property="joinNumber" />
+        <result column="content" property="content" />
+        <result column="type" property="type" />
+        <result column="file_type" property="fileType" />
+        <result column="mock_data" property="mockData" />
+        <result column="have_code" property="haveCode" />
+        <result column="code_id" property="codeId" />
+        <result column="author" property="author"/>
+        <result column="recommend_degree" property="recommendDegree"></result>
+        <result column="creation_time" property="creationTime"/>
+    </resultMap>
+    <!--分页获取实验关联课程-->
+    <resultMap id="pageMap" type="com.cube001.cubeboot.service.course.dto.ExerciseDto" extends="BaseResultMap">
+        <association property="course" javaType="com.cube001.cubeboot.course.entity.Course">
+            <result column="course_name" property="name" />
+        </association>
+    </resultMap>
+
+    <sql id="sqlField">
+        a.id,a.user_id,a.course_id,a.`name`,a.knowledge,a.category,a.complexity,a.sort,a.logo,a.join_number,a.type,a.file_type,a.mock_data,a.have_code,a.author,a.creation_time
+        ,b.`name` AS course_name
+    </sql>
+    <select id="searchPage" resultMap="pageMap">
+        SELECT
+        <include refid="sqlField"></include>
+        FROM t_exercise a
+        LEFT JOIN t_base_course b
+        ON a.course_id=b.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="selectWithCourse" resultMap="pageMap">
+        SELECT
+        <include refid="sqlField"></include>
+        FROM t_exercise a
+        LEFT JOIN t_base_course b ON a.course_id = b.id
+        left join t_base_label_content c on a.id = c.link_id
+        left join t_base_label d on c.label_id = d.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

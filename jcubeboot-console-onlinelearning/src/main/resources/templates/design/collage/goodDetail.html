@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/collage/goodDetail.css">
+
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <div class="goods-detail-wrap page zShow" id="goodsDetail" refresh="0" scroll="37">
+        <div class="goods-detail-nav" style="display: block;">
+            <div class="ico-moon">
+                <svg class="icon" style="color: white;width: 33px; height: 33px;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7611"><path d="M298.666667 341.333333h384v42.666667H298.666667v-42.666667z m0 128h298.666666v42.666667H298.666667v-42.666667z m0 128h298.666666v42.666667H298.666667v-42.666667z m0-469.376C298.666667 104.405333 317.824 85.333333 341.12 85.333333h341.76C706.304 85.333333 725.333333 104.490667 725.333333 127.957333v42.752A42.645333 42.645333 0 0 1 682.88 213.333333H341.12C317.696 213.333333 298.666667 194.176 298.666667 170.709333V127.957333zM170.666667 938.666667h682.666666c23.68 0 42.666667-19.157333 42.666667-42.773334V170.773333C896 147.093333 876.842667 128 853.205333 128h-63.296v42.666667h63.296c0.128 0.106667 0.170667 725.333333 0.128 725.333333H170.666667V170.773333C170.752 170.709333 236.16 170.666667 236.16 170.666667V128H170.752A42.752 42.752 0 0 0 128 170.773333v725.12A42.666667 42.666667 0 0 0 170.666667 938.666667z m170.666666-768h341.333334V128H341.333333v42.666667z" fill="#3D3D3D" p-id="7612"></path></svg>
+            </div>
+        </div>
+        <div class="goods-detail-content">
+            <div class="goods-detail-section">
+                <div class="slick-carousel-container" style="height: 320px;">
+                    <mt-swipe :auto="0">
+                        <mt-swipe-item><img src="http://img.weiye.me/zcimgdir/album/file_59c37ea99aa3d.png"></mt-swipe-item>
+                        <mt-swipe-item><img src="http://img.weiye.me/zcimgdir/album/file_59c37ea99aa3d.png"></mt-swipe-item>
+                        <mt-swipe-item><img src="http://img.weiye.me/zcimgdir/album/file_59c37ea99aa3d.png"></mt-swipe-item>
+                    </mt-swipe>
+                </div>
+                <div class="group-price">
+                    <div class="goods-current-price">
+                        ¥<font style="font-weight:bold; font-size:30px;">140~140</font>
+                    </div>
+                    <div class="goods-origin-price">
+                        <font style="color:#fff;text-decoration:line-through;">￥199.00</font>
+                    </div>
+                    <div class="group-times">
+                        <div>活动时间</div>
+                        <div style="line-height:20px;">长期</div>
+                    </div>
+                </div>
+
+                <div class="goods-seckill" style="display: none;">
+                    <div class="goods-seckill-left">
+                        <div class="goods-seckill-current">
+                            <div class="goods-current-price">
+                                <span>￥&nbsp;</span>
+                                <b class="js-current-price">199.00</b>
+                            </div>
+                        </div>
+                        <div class="goods-seckill-original">
+                            <span class="goods-original-price"></span>
+                            <span class="goods-seckill-sign"><span class="icon-business-time"></span>秒杀商品</span>
+                        </div>
+                    </div>
+                    <div class="goods-seckill-right">
+                        <div class="countdown">
+                            <label>距开始</label>
+                            <span class="hours">00</span>
+                            :<span class="minutes">00</span>:
+                            <span class="seconds">00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="goods-header">
+                    <div class="goods-title">新生儿礼盒</div>
+                    <div class="goods-price goods-goods" style="display: none;">
+                        <div class="goods-current-price">
+                            <span>￥&nbsp;</span>
+                            <span class="js-current-price" style="font-size: 18px;">199.00</span>
+                            <span class="virtualPrice" style="display: none;"></span>
+                        </div>
+                        <div class="goods-price-discount"></div>
+                    </div>
+                    <div class="goods-models" style="display: none;">
+                        <dl><dt>颜色</dt><dd>红色、黄色</dd></dl>
+                        <dl><dt>型号</dt><dd>L、M、S</dd></dl>
+                    </div>
+                    <div class="goods-instruction" style="display: none;">
+                        <dl>
+                            <dt>预约说明</dt><br>
+                            <dd style="color: #999;padding-top: 6px;padding-left: 0px;width: 100%;">更多优惠资讯详情可以打电话咨询哟！</dd>
+                        </dl>
+                    </div>
+                    <div class="goods-other-info" style="display: block;">
+                        <div>库存：<span class="goods-all-stock">200</span></div>
+                        <div>运费：<span class="express-fee">包邮</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="goods-detail-section" style="padding:0 15px;" id="group-rules" v-on:click="goCollageRules">
+                <div class="group-rule">
+                    <div class="group-tag">拼团</div>
+                    <font style="vertical-align:middle;display:inline-block;color:#666;">查看拼团规则</font>
+                    <div class="ico-moon icon-rightarrow" style="color:#ddd;float:right;height: 45px;line-height: 45px;">
+                        <svg class="icon" style="width: 2em; height: 2em;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1095"><path d="M709.845333 250.346667a22.4 22.4 0 0 1 0.533334-30.848 20.48 20.48 0 0 1 29.717333 0.64l272.426667 292.693333-272.426667 292.650667a20.458667 20.458667 0 0 1-29.717333 0.64c-8.32-8.32-8.746667-21.973333-0.533334-30.848l242.346667-262.464-242.346667-262.464z" fill="#3D3D3D" p-id="1096"></path></svg>
+                    </div>
+                </div>
+                <div class="group-step">
+                    <div class="ico-moon icon-group-join">
+                        <svg class="icon" style="color: red;width: 1em; height: 1em;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1105"><path d="M770.176 896h122.773333a21.333333 21.333333 0 0 0 21.333334-21.333333c0-91.157333-23.786667-176.106667-64.725334-234.304l-6.378666 30.506666C914.986667 627.2 960 546.965333 960 458.666667c0-121.237333-84.693333-224.021333-198.506667-242.432a21.333333 21.333333 0 0 0-6.826666 42.112C847.552 273.365333 917.333333 358.08 917.333333 458.666667c0 73.408-37.269333 139.84-96.32 175.744a21.333333 21.333333 0 0 0-6.357333 30.506666c35.584 50.56 56.96 126.933333 56.96 209.749334l21.333333-21.333334h-148.48a21.333333 21.333333 0 0 0 0 42.666667h25.706667z m-516.352-45.290667H131.050667l21.333333 21.333334c0-82.816 21.376-159.189333 56.96-209.749334a21.333333 21.333333 0 0 0-6.357333-30.506666C143.936 595.882667 106.666667 529.450667 106.666667 456.042667c0-100.586667 69.802667-185.301333 162.645333-200.32a21.333333 21.333333 0 0 0-6.826667-42.112C148.693333 232.021333 64 334.805333 64 456.042667c0 88.298667 45.013333 168.533333 116.821333 212.202666l-6.378666-30.506666c-40.96 58.197333-64.725333 143.146667-64.725334 234.304a21.333333 21.333333 0 0 0 21.333334 21.333333h148.48a21.333333 21.333333 0 1 0 0-42.666667h-25.706667z" fill="#3D3D3D" p-id="1106"></path><path d="M518.4 85.333333C349.909333 85.333333 213.333333 221.909333 213.333333 390.4c0 110.08 58.837333 209.962667 152.362667 264.149333l-6.485333-31.146666C305.493333 696.213333 274.133333 802.837333 274.133333 917.333333a21.333333 21.333333 0 0 0 21.333334 21.333334h445.866666a21.333333 21.333333 0 0 0 21.333334-21.333334c0-114.538667-31.36-221.141333-85.12-293.909333l-6.442667 31.146667A304.96 304.96 0 0 0 823.466667 390.4C823.466667 221.909333 686.890667 85.333333 518.4 85.333333z m131.306667 532.309334a21.333333 21.333333 0 0 0-6.464 31.146666C691.264 713.770667 720 811.477333 720 917.333333l21.333333-21.333333h-445.866666l21.333333 21.333333c0-105.813333 28.736-203.541333 76.736-268.586666a21.333333 21.333333 0 0 0-6.464-31.125334A262.250667 262.250667 0 0 1 256 390.4C256 245.482667 373.482667 128 518.4 128c144.917333 0 262.4 117.482667 262.4 262.4 0 94.698667-50.56 180.522667-131.093333 227.242667z" fill="#3D3D3D" p-id="1107"></path><path d="M512.106667 554.666667c72.746667-0.384 136-42.496 168.853333-119.637334a21.333333 21.333333 0 1 0-39.253333-16.725333c-26.197333 61.482667-74.112 93.397333-129.813334 93.696-55.893333 0.32-103.552-31.36-129.536-93.568a21.333333 21.333333 0 1 0-39.381333 16.469333c32.64 78.122667 95.936 120.170667 169.130667 119.765334z" fill="#3D3D3D" p-id="1108"></path></svg>
+                    </div>
+                    <font class="arr">&gt;&gt;</font>
+                    <div class="ico-moon icon-group-pay1">
+                        <svg class="icon" style="width: 1em; height: 1em;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4931"><path d="M675.328 117.717333A425.429333 425.429333 0 0 0 512 85.333333C276.352 85.333333 85.333333 276.352 85.333333 512s191.018667 426.666667 426.666667 426.666667 426.666667-191.018667 426.666667-426.666667c0-56.746667-11.093333-112-32.384-163.328a21.333333 21.333333 0 0 0-39.402667 16.341333A382.762667 382.762667 0 0 1 896 512c0 212.074667-171.925333 384-384 384S128 724.074667 128 512 299.925333 128 512 128c51.114667 0 100.8 9.984 146.986667 29.12a21.333333 21.333333 0 0 0 16.341333-39.402667zM558.378667 426.666667h81.493333c11.84 0 21.461333 9.472 21.461333 21.333333 0 11.776-9.6 21.333333-21.482666 21.333333H533.333333v85.333334h106.517334c11.861333 0 21.482667 9.472 21.482666 21.333333 0 11.776-9.6 21.333333-21.482666 21.333333H533.333333v127.850667c0 11.861333-9.472 21.482667-21.333333 21.482667-11.776 0-21.333333-9.578667-21.333333-21.482667V597.333333h-106.517334A21.354667 21.354667 0 0 1 362.666667 576c0-11.776 9.6-21.333333 21.482666-21.333333H490.666667v-85.333334h-106.517334A21.354667 21.354667 0 0 1 362.666667 448c0-11.776 9.6-21.333333 21.482666-21.333333h81.472l-97.813333-114.133334a21.333333 21.333333 0 0 1 32.384-27.733333L512 415.189333l111.786667-130.432a21.333333 21.333333 0 1 1 32.426666 27.776L558.357333 426.666667z" fill="#3D3D3D" p-id="4932"></path></svg>
+                    </div>
+                    <font class="arr">&gt;&gt;</font>
+                    <div class="ico-moon icon-group-complete">
+                        <svg class="icon" style="width: 1em; height: 1em;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5213"><path d="M675.328 117.717333A425.429333 425.429333 0 0 0 512 85.333333C276.352 85.333333 85.333333 276.352 85.333333 512s191.018667 426.666667 426.666667 426.666667 426.666667-191.018667 426.666667-426.666667c0-56.746667-11.093333-112-32.384-163.328a21.333333 21.333333 0 0 0-39.402667 16.341333A382.762667 382.762667 0 0 1 896 512c0 212.074667-171.925333 384-384 384S128 724.074667 128 512 299.925333 128 512 128c51.114667 0 100.8 9.984 146.986667 29.12a21.333333 21.333333 0 0 0 16.341333-39.402667z m-213.333333 468.608l-105.664-105.642666a21.248 21.248 0 0 0-30.122667 0.042666c-8.32 8.32-8.213333 21.973333-0.064 30.101334l120.810667 120.832a21.248 21.248 0 0 0 30.122666-0.085334l211.157334-211.157333a21.290667 21.290667 0 0 0 0-30.186667 21.397333 21.397333 0 0 0-30.250667 0.106667l-196.010667 195.989333z" fill="#3D3D3D" p-id="5214"></path></svg>
+                    </div>
+                    <br>
+                    <div class="step-description">
+                        <div>加入拼团或自己开团</div>
+                        <div>支付货款</div>
+                        <div>拼团成功分别发货逾期未完成退款</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="groups-wrap" class="goods-detail-section" style="padding:0 15px;">
+                <div class="grouping">进行中的拼团：</div>
+                <div class="group-item-wrap"></div>
+                <div class="more-group" style="display: none;">
+                    查看全部拼团
+                    <div class="ico-moon icon-downarrow"></div>
+                </div>
+                <div class="more-group" style="display: none;">
+                    收起
+                    <div class="ico-moon icon-downarrow" style="transform:rotate(180deg);"></div>
+                </div>
+                <div class="no-group">
+                    <font>暂无进行中的拼团</font>
+                    <div class="start-group open-group" v-on:click="popupVisibleGroup = true">马上开团</div>
+                </div>
+            </div>
+
+            <div class="goods-comment-icon goods-show-comments" style="display: none;">
+                <div class="line"></div>
+                <span class="icon-good-comment goods-ico"></span>
+                <span style="display: inline-block;vertical-align:middle;margin-right:3px;">评价</span>
+                <div class="line"></div>
+            </div>
+            <div class="goods-detail-section goods-show-comments" style="display: none;">
+                <div class="block-item">
+                    <div style="border-bottom:1px solid #f4f4f4;padding-bottom: 8px;">
+                        评价 (<span class="goods-comment-count">0</span>)
+                    </div>
+                    <div class="comment-item" style="display: block;"></div>
+                    <div style="text-align:center;">
+                        <a data-router="commentPage" class="allComment router" style="display: none;">查看全部评价</a>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 8px;text-align:center;background:#f4f4f4;color:#b2b2b2;font-size:12px;">
+                <div class="line"></div>
+                <span class="icon-good-detail goods-ico">
+                <svg class="icon" style="width: 1em; height: 1em;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4286"><path d="M149.461333 576h213.077334c11.861333 0 21.461333 9.6 21.461333 21.461333v213.077334C384 822.4 374.4 832 362.538667 832H149.461333C137.6 832 128 822.4 128 810.538667v-213.077334C128 585.6 137.6 576 149.461333 576zM85.333333 810.538667A64.106667 64.106667 0 0 0 149.461333 874.666667h213.077334A64.106667 64.106667 0 0 0 426.666667 810.538667v-213.077334A64.106667 64.106667 0 0 0 362.538667 533.333333H149.461333A64.106667 64.106667 0 0 0 85.333333 597.461333v213.077334z m0-384A64.106667 64.106667 0 0 0 149.461333 490.666667h213.077334A64.106667 64.106667 0 0 0 426.666667 426.538667v-213.077334A64.106667 64.106667 0 0 0 362.538667 149.333333H149.461333A64.106667 64.106667 0 0 0 85.333333 213.461333v213.077334zM149.461333 192h213.077334C374.4 192 384 201.6 384 213.461333v213.077334C384 438.4 374.4 448 362.538667 448H149.461333C137.6 448 128 438.4 128 426.538667v-213.077334C128 201.6 137.6 192 149.461333 192z m768.042667 64a21.333333 21.333333 0 0 0 0-42.666667h-426.666667a21.333333 21.333333 0 1 0 0 42.666667h426.666667z m0 384a21.333333 21.333333 0 0 0 0-42.666667h-426.666667a21.333333 21.333333 0 1 0 0 42.666667h426.666667z m0-213.333333a21.333333 21.333333 0 0 0 0-42.666667h-426.666667a21.333333 21.333333 0 1 0 0 42.666667h426.666667z m0 384a21.333333 21.333333 0 0 0 0-42.666667h-426.666667a21.333333 21.333333 0 1 0 0 42.666667h426.666667z" fill="#3D3D3D" p-id="4287"></path></svg>
+            </span>
+                <span style="display: inline-block;vertical-align:middle;margin-right:3px;">详情</span>
+                <div class="line"></div>
+            </div>
+            <div class="goods-detail-section">
+                <div class="block-item">
+                    <div style="border-bottom:1px solid #f4f4f4;padding-bottom: 8px;">产品详情</div>
+                    <div class="goods-details">戴维贝拉 dave&amp;bella 2017春秋季新款婴儿礼盒8件套 新生儿礼盒DB4196</div>
+                </div>
+            </div>
+        </div>
+        <div class="goods-bottom-opt" id="common-bottom" style="display: none;">
+            <div class="goods-appointment-bottom-bar" style="display: none;">
+                <div class="flex-sub-box-2">
+                    <div class="goods-opt-item flex-sub-box-2 router" data-router="myOrder">
+                        <font class="ico-moon icon-notebook" style="line-height: normal;margin: 0;"></font>
+                        <div>订单</div>
+                    </div>
+                    <div class="goods-opt-item flex-sub-box-2 router" data-router="appHomepage">
+                        <font class="ico-moon icon-store2"></font>
+                        <div>店铺</div>
+                    </div>
+                </div>
+                <div class="btn btn-orange make-appointment flex-sub-box-2">去预约</div>
+            </div>
+            <div class="goods-bottom-bar">
+                <div class="flex-sub-box-3">
+                    <div class="goods-opt-item flex-sub-box-2 router" data-router="shoppingCart">
+                        <font class="ico-moon icon-shoppingcart"></font>
+                        <div>购物车</div>
+                    </div>
+                    <div class="goods-opt-item flex-sub-box-2 router" data-router="appHomepage">
+                        <font class="ico-moon icon-store2"></font>
+                        <div>店铺</div>
+                    </div>
+                </div>
+                <div class="flex-sub-box-3">
+                    <label class="btn btn-yellow add-to-shoppingcart">加入购物车</label>
+                </div>
+                <div class="flex-sub-box-3">
+                    <label class="btn btn-orange buy-goods-directly">立即购买</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="goods-bottom-opt" id="group-bottom" style="display: block;height: 44px;">
+            <div class="flex-sub-box-2" style="float: left;" v-on:click="popupVisible = true">
+                <div class="btn-bottom" style="background-color:#f33c52;">单独购买</div>
+            </div>
+            <div class="flex-sub-box-2" style="float: right;" v-on:click="popupVisibleGroup = true">
+                <div class="btn-bottom" style="background-color:#d0011b;">马上开团</div>
+            </div>
+        </div>
+    </div>
+    <mt-popup v-model="popupVisible" position="bottom" style="width: 100%" id="payDialog">
+        <div class="page-dialog-close" v-on:click="popupVisible = false" ><div>×</div></div>
+        <div class="dialog-block-item dialog-goods-info">
+            <div class="thumb">
+                <div class="thumb-wrap">
+                    <img class="pay-goods-cover" alt="" src="http://img.weiye.me/zcimgdir/album/file_59c37ea99aa3d.png">
+                </div>
+            </div>
+            <div class="pay-goods-baseinfo">
+                <p class="pay-goods-title ellipsis">新生儿礼盒</p>
+                <div class="pay-goods-price">
+                    <div class="pay-current-price">
+                        <span class="">￥</span><b class="js-goods-price">199.00</b>
+                        <span class="virtualPrice" style="display: none;"></span>
+                    </div>
+                </div>
+                <div class="pay-checked-text clearfix">已选：</div>
+            </div>
+        </div>
+        <div class="dialog-block-item" style="padding-left:10px;padding-right:10px;">
+            <dl class="payDialog-goods-num clearfix">
+                <dt>数量</dt>
+                <dd class="pull-right">
+              <span class="pull-left tostoreHide">
+                库存 <span class="pay-goods-stock">200</span>
+              </span>
+                    <div class="quantity pull-left">
+                        <span class="minus disabled" type="button" disabled="true"></span>
+                        <input class="pay-buy-count" type="text" value="1">
+                        <span class="plus" type="button"></span>
+                        <div class="response-area response-area-minus">
+                            <div style="padding: 5px 12px; font-size: 20px;">-</div>
+                        </div>
+                        <div class="response-area response-area-plus">
+                            <!-- <svg class="icon" style="padding: 10px 18px;;width: 1em; height: 1em;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7212"><path d="M533.333333 490.666667V128h-42.666666v362.666667H128v42.666666h362.666667v362.666667h42.666666V533.333333h362.666667v-42.666666z" fill="#3D3D3D" p-id="7213"></path></svg> -->
+                            <div style="padding: 7px 20px; font-size: 20px;">+</div>
+                        </div>
+                    </div>
+                </dd></dl>
+        </div>
+        <div class="dialog-box-item payDialog-normal">
+            <div class="btn btn-block btn-yellow pay-add-to-shoppingcart" style="display: none;">加入购物车</div>
+            <div class="btn btn-block btn-orange pay-buy-next" v-on:click="goOrder">下一步</div>
+        </div>
+    </mt-popup>
+    <mt-popup v-model="popupVisibleGroup" position="bottom" style="width: 100%" id="groupPayDialog">
+        <div class="page-dialog-close" v-on:click="popupVisibleGroup = false" ><div>×</div></div>
+        <div class="dialog-block-item">
+            <img class="pic" src="http://img.weiye.me/zcimgdir/album/file_59c37ea99aa3d.png">
+            <div class="pay-goods-baseinfo">
+                <div class="pay-goods-title ellipsis">新生儿礼盒</div>
+                <div class="pay-goods-price">
+                    <div class="pay-current-price">
+                        拼团价：¥<span>199</span>
+                    </div>
+                </div>
+                <div class="limit">提示：每人限参<span>1</span>团，每团限购<span>1</span>件</div>
+            </div>
+        </div>
+        <div class="dialog-block-item">
+            <div class="pay-goods-models">
+                <div class="group-info group-buy-num">
+                    <font>拼团人数：</font>
+                    <span class="pills-list"><span class="subModel select" data-num="20">20人</span></span>
+                </div>
+                <div class="group-info group-buy-num" style="display: none;">
+                    <font>拼团人数：</font>
+                    <span class="pills-list">
+                <i></i>人团
+              </span>
+                </div>
+                <div class="group-info">原价：￥<span id="origin-price"></span></div>
+                <div class="group-info part">团长价：￥<span id="leader-price"></span></div>
+                <div class="group-info part">拼团时限：<span>24</span>小时<span>0</span>分钟</div>
+            </div>
+        </div>
+        <div class="dialog-block-item" style="padding-left:10px;padding-right:10px;">
+            <div class="clearfix">
+                <font style="vertical-align:middle;">数量：</font>
+                <div class="pull-right">
+              <span class="pull-left">库存
+                <font class="pay-goods-stock">0</font>
+              </span>
+                    <div class="quantity pull-left">
+                        <span class="minus"></span>
+                        <input disabled="" class="pay-buy-count" value="1" type="number">
+                        <span class="plus"></span>
+                        <div class="response-area response-area-minus">
+                            <div style="padding: 5px 12px; font-size: 20px;">-</div>
+                        </div>
+                        <div class="response-area response-area-plus">
+                            <!-- <svg class="icon" style="padding: 10px 18px;;width: 1em; height: 1em;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7212"><path d="M533.333333 490.666667V128h-42.666666v362.666667H128v42.666666h362.666667v362.666667h42.666666V533.333333h362.666667v-42.666666z" fill="#3D3D3D" p-id="7213"></path></svg> -->
+                            <div style="padding: 7px 20px; font-size: 20px;">+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="dialog-block-item">
+            <div>
+                <div class="btn btn-block pay-buy-next" id="openGroup" v-on:click="goOrder">确认开团</div>
+            </div>
+            <div>
+                <div class="btn btn-block pay-buy-next" id="joinGroup" style="display: none;">确认参团</div>
+            </div>
+        </div>
+    </mt-popup>
+</div>
+<script src="/static/design/collage/goodDetail.js"></script>
+</body>
+</html>

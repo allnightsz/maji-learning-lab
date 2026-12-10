@@ -1,0 +1,67 @@
+<svg id="样式一" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="132" height="82" viewBox="0 0 132 82">
+  <metadata><?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 5.6-c138 79.159824, 2016/09/14-01:09:01        ">
+   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description rdf:about=""/>
+   </rdf:RDF>
+</x:xmpmeta>
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                           
+<?xpacket end="w"?></metadata>
+<defs>
+    <style>
+      .cls-1 {
+        stroke: #3091f2;
+        stroke-linejoin: round;
+        stroke-width: 1px;
+      }
+
+      .cls-2 {
+        fill: #f7f7f7;
+      }
+
+      .cls-3 {
+        filter: url(#filter);
+      }
+
+      .cls-4 {
+        fill: #dfdfdf;
+      }
+    </style>
+    <filter id="filter" filterUnits="userSpaceOnUse">
+      <feFlood result="flood" flood-color="#e4e4e4"/>
+      <feComposite result="composite" operator="in" in2="SourceGraphic"/>
+      <feBlend result="blend" in2="SourceGraphic"/>
+    </filter>
+  </defs>
+  <rect id="圆角矩形_5680" data-name="圆角矩形 5680" class="cls-2" x="1" width="130" height="82" rx="4" ry="4"/>
+  <g id="组_11" data-name="组 11" class="cls-3">
+    <rect id="圆角矩形_5688" data-name="圆角矩形 5688" class="cls-2" x="34" y="54" width="19" height="19" rx="4" ry="4"/>
+    <rect id="圆角矩形_5688_拷贝" data-name="圆角矩形 5688 拷贝" class="cls-2" x="59" y="54" width="19" height="19" rx="4" ry="4"/>
+    <rect id="圆角矩形_5688_拷贝_2" data-name="圆角矩形 5688 拷贝 2" class="cls-2" x="84" y="54" width="19" height="19" rx="4" ry="4"/>
+    <rect id="椭圆_5681" data-name="椭圆 5681" class="cls-4" x="12" y="7" width="16" height="16" rx="4" ry="4"/>
+    <rect id="圆角矩形_5682" data-name="圆角矩形 5682" class="cls-4" x="34" y="29" width="88" height="4" rx="2" ry="2"/>
+    <rect id="圆角矩形_5682_拷贝_2" data-name="圆角矩形 5682 拷贝 2" class="cls-4" x="34" y="9" width="10" height="4" rx="2" ry="2"/>
+    <rect id="圆角矩形_5682_拷贝_3" data-name="圆角矩形 5682 拷贝 3" class="cls-4" x="34" y="18" width="14" height="4" rx="2" ry="2"/>
+    <rect id="圆角矩形_5682_拷贝" data-name="圆角矩形 5682 拷贝" class="cls-4" x="34" y="38" width="46" height="4" rx="2" ry="2"/>
+  </g>
+</svg>

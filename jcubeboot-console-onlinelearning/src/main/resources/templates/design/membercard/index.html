@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+    <link rel="stylesheet" href="/static/design/membercard/index.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <div class="vip-banner">
+        <img src="../../../static/img/vip-banner.jpg" />
+    </div>
+    <div class="info">
+        <a class="user-info" href="userinfo">
+            <div class="avatar"></div>
+            <h4 class="ellipsis">示例会员</h4>
+            <h5 class="ellipsis">手机号待填写</h5>
+            <i class="arrow">设置</i>
+        </a>
+    </div>
+    <div class="card-list">
+        <div class="card-area" v-for="(item,index) in items">
+            <a href="card"  class="card-item">
+                <h3 class="ellipsis">{{item.name}}</h3>
+                <div class="content-area">
+                    <div class="rights ellipsis">包邮，8.8折，送积分</div>
+                    <div class="state">使用中</div>
+                    <div v-if="item.isdefault" class="default-card"></div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+<script src="/static/design/membercard/index.js"></script>
+</body>
+</html>

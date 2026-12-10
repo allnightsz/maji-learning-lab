@@ -1,0 +1,62 @@
+name: maji-classroom
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: maji_system
+      MARIADB_USER: maji_app
+      MARIADB_PASSWORD: ${MAJI_DB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${MAJI_ROOT_PASSWORD:?}
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./.local/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 4s
+      retries: 60
+  cache:
+    image: redis:7-alpine
+    command: [redis-server, --requirepass, "${MAJI_REDIS_PASSWORD:?}"]
+  backend:
+    image: eclipse-temurin:8-jre
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    env_file: ./.local/service.env
+    environment:
+      MAJI_DB_HOST: db
+      MAJI_DB_PORT: "3306"
+      MAJI_DB_NAME: maji_system
+      MAJI_DB_USER: maji_app
+      MAJI_REDIS_HOST: cache
+      MAJI_REDIS_PORT: "6379"
+      MAJI_BACKEND_BIND: 0.0.0.0
+      MAJI_FRONT_PORT: "8002"
+      MAJI_UPLOAD_DIR: /app/uploads
+      MAJI_LOG_DIR: /app/log
+    volumes:
+      - ./.local/build:/app/build:ro
+      - ./local.yml:/app/local.yml:ro
+      - uploads:/app/uploads
+      - ./.local/classroom:/app/uploads/classroom:ro
+    working_dir: /app
+    command: [java, -Dfile.encoding=UTF-8, -Djava.awt.headless=true, -cp, "/app/build/classes/console:/app/build/classes/service:/app/build/classes/entity:/app/build/classes/bgworker:/app/build/classes/websocket:/app/build/lib/*", com.cube001.cubeboot.JcubebootConsoleApplication, "--spring.config.location=file:/app/local.yml"]
+  web:
+    image: node:20-alpine
+    depends_on: [backend]
+    environment:
+      MAJI_BIND: 0.0.0.0
+      MAJI_BACKEND_HOST: backend
+      MAJI_WEB_ROOT: /app/frontend
+    ports: ["127.0.0.1:8002:8002"]
+    volumes:
+      - ./frontend-server.cjs:/app/server.cjs:ro
+      - ./.local/frontend:/app/frontend:ro
+    command: [node, /app/server.cjs]
+volumes:
+  db-data:
+  uploads:

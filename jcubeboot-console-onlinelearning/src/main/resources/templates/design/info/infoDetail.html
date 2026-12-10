@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimum-scale=1.0,maximum-scale=1.0" />
+    <title>资讯详情</title>
+
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/info/infoDetail.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <div class="title">
+        <h1>{{item.title}}</h1>
+        <div class="tit-cate">
+            <span style="float: left">{{item.category}}</span>
+            <span style="float: right">{{item.time}}</span>
+        </div>
+    </div>
+    <div class="content">
+        <div class="con"><p>
+            导语：说起政变二字，一般人首先想到的应该都是"流血"、"暴力"等等。但是若是我们去读阿拉伯国家的近现代史，就不难发现，流血惨重的政变并不多，更有一些政变就没有流过血。而我们今天所要介绍的正是1995年的卡塔尔政变。而卡塔尔作为阿拉伯的一个小国家，经济却是十分地发达，人均GDP达到了六万美元。 1977年，哈利法的儿子哈马德已经被封为王储，并兼任国防大臣，而他相中了一位美丽的姑娘莫萨。而在卡塔尔，一旦被王室成员相中，女孩都没有拒绝的权利，无论订婚与否。于是，莫萨便成为了哈马德的妻子。但是，莫萨对于这一切十分不满。原因就在于莫萨那支持公平分配的父亲，被自己的公公哈利法关到了监狱里。而哈马德便从这时候起接受了来自莫萨的"枕边风"。
+        </p></div>
+        <div class="reward">
+            <div class="rew-icon">赏</div>
+            <span style="display:block;"><span style="color:dodgerblue">{{item.reward}}</span>人已打赏</span>
+        </div>
+        <div class="read">
+            <span>阅读{{ item.read}}</span>
+        </div>
+        <div class="comment">
+            <span style="float:left;">全部评论{{comments.length}}</span>
+            <span style="float:right;">{{zan}}赞</span>
+        </div>
+        <div v-if="comments.length !== 0" class="commentBox">
+            <div class="comItem" v-for="item in comments">
+                <span>{{item.con}}</span>
+            </div>
+        </div>
+        <div v-else class="nonItem">
+            <img src="/static/icon/comment.png" alt="">
+            <span>暂无评论</span>
+        </div>
+    </div>
+    <div class="footer">
+        <img onclick="window.location.href='#'" src="/static/icon/left.png" alt="">
+        <button v-on:click="isComment = !isComment">来说说我的看法</button>
+        <img src="/static/icon/comicon.png" alt="">
+        <img v-on:click="laud" v-bind:src="imgPath" alt="">
+        <img v-on:click="share" src="/static/icon/share.png" alt="">
+    </div>
+    <div v-if="isComment" class="comCon">
+        <div class="replyBox">
+            <div class="replyBox-top">
+                <span v-on:click="isComment = !isComment" class="cancel-reply">取消</span>
+                <span v-on:click="publishReply" class="publish-reply">发表</span>
+            </div>
+            <div>
+                <textarea v-model="reply" name="" id="" placeholder="我来说两句"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/static/design/info/infoDetail.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+
+    <link rel="stylesheet" href="/static/design/collage/order.css">
+
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+</head>
+<body>
+<div id="app">
+    <div class="page zShow" id="previewGoodsOrder" refresh="0">
+        <div>
+            <ul class="preview-goods-list" style="padding: 0px;">
+                <li price="199.00" model-id="0" id="1059586" goods-id="1419116" goods-index="0" data-seckill="2" class="preview-goods-section">
+                    <div class="goods-list-img">
+                        <img src="http://img.weiye.me/zcimgdir/album/file_59c37ea99aa3d.png">
+                    </div>
+                    <div class="goods-list-title">
+                        <p>新生儿礼盒</p><p class="goods-title-price">￥{{ price }}.00</p>
+                    </div>
+                    <div class="preview-goods-num-options">
+                        <span class="goods-min-num" data-type="min" v-on:click="number -= 1"></span>
+                        <span class="goods-sure-num">{{ number }}</span>
+                        <span class="goods-add-num" data-type="add"  v-on:click="number += 1"></span>
+                    </div>
+                </li>
+            </ul>
+        </div>
+        <div class="preview-goods-order-remark preview-goods-section">
+            <textarea class="preview-goods-remark-input" placeholder="买家留言" v-model="text" maxlength="30"></textarea>
+            <div class="limit-word"><span>{{ textLength }}</span>/30</div>
+        </div>
+        <div class="preview-goods-section preview-goods-delivery-way" style="display: none;">
+            <span class="preview-goods-radio-box radio-box checked" pickup-way="express">
+              <img src="http://cdn.jisuapp.cn/zhichi_frontend/static/webapp/images/checked.png">
+            </span>
+            快递
+            <span class="preview-goods-radio-box radio-box" pickup-way="selfhelp" style="margin-left: 30px;">
+              <img src="http://cdn.jisuapp.cn/zhichi_frontend/static/webapp/images/checked.png">
+            </span>
+            上门自提
+        </div>
+        <div class="preview-goods-section preview-goods-address-detail right-arrow-bar icon-rightarrow" style="overflow: hidden;">
+            <div style="float: left;">
+                收件人待填写<br>地址待填写
+            </div>
+            <div style="float: right;">
+                <svg class="icon" style="width: 25px; height: 30px;vertical-align: middle;fill: currentColor;overflow: hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="9062"><path d="M970.496 543.829333l30.165333-30.165333-415.829333-415.914667a42.837333 42.837333 0 0 0-60.288 0 42.538667 42.538667 0 0 0 0 60.330667l355.413333 355.498667-355.413333 355.285333a42.496 42.496 0 0 0 0 60.288c16.64 16.64 43.861333 16.469333 60.288 0.042667l383.914667-383.701334 1.749333-1.664z" fill="#3D3D3D" p-id="9063"></path></svg>
+            </div>
+        </div>
+
+        <div class="preview-goods-section" style="margin-top:10px;">
+            <span>商品金额</span>
+            <div class="pull-right" style="color:#f15a0c;">￥
+                <span class="preview-goods-total-count">{{ number*price }}</span>
+            </div>
+        </div>
+        <div class="preview-goods-section">
+            <span>运费</span>
+            <span class="pull-right">
+              ¥ <span class="preview-goods-express-fee">0</span>
+            </span>
+        </div>
+
+        <div class="preview-goods-section preview-goods-payment-section">
+            <div class="orderDetail-payment" v-on:click="payMethod = true">
+                <img src="http://cdn.jisuapp.cn/zhichi_frontend/static/webapp/images/weixin.jpg">
+                <span class="pull-right orderDetail-check-box check-box" payment="0" :class="[payMethod? 'checked': null]">
+                <img src="http://cdn.jisuapp.cn/zhichi_frontend/static/webapp/images/checked.png">
+              </span>
+            </div>
+            <div class="orderDetail-payment" v-on:click="payMethod = false">
+                <img src="http://cdn.jisuapp.cn/zhichi_frontend/static/webapp/images/zhifubao.jpg">
+                <span class="pull-right orderDetail-check-box check-box" payment="0"  :class="[!payMethod? 'checked': null]">
+                <img src="http://cdn.jisuapp.cn/zhichi_frontend/static/webapp/images/checked.png">
+              </span>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <div class="preview-goods-total-price">
+                合计:
+                <span style="color:#f15a0c;">￥
+                <span class="preview-goods-pay-count">{{ number*price }}</span>
+              </span>
+            </div>
+            <div class="preview-goods-goto-pay">去付款</div>
+        </div>
+    </div>
+</div>
+<script src="/static/design/collage/order.js"></script>
+</body>
+</html>

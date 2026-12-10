@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="/static/design/pre/mint-ui/style.css">
+    <link rel="stylesheet" href="/static/design/pre/alifont/iconfont.css">
+    <link rel="stylesheet" href="/static/design/pre/common.css">
+    <script src="/static/design/pre/vue/vue.js"></script>
+    <script src="/static/design/pre/mint-ui/index.js"></script>
+
+</head>
+<body>
+<div id="app">
+    $!{Control.buildHtml()}
+</div>
+<script>
+    var app = new Vue({
+        el: '#app',
+        data: {
+            selected: ''
+        }
+    })
+</script>
+<script>
+    window.onload = function () {
+        var oheader = document.getElementsByClassName('phone-head')[0];
+        var obottom = document.getElementsByClassName('mint-tabbar')[0];
+        var ocontainer = document.getElementsByClassName('phone-container')[0];
+
+        var paddingTopValue = oheader && oheader.offsetHeight;
+        var paddingBottomValue = obottom && obottom.offsetHeight;
+        ocontainer && (ocontainer.style.padding = paddingTopValue + "px" + " 0px " + "" + paddingTopValue + "px" + " 0px");
+        window.location.href
+    }
+</script>
+</body>
+</html>

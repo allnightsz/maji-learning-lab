@@ -1,0 +1,290 @@
+--- a/src/views/caselibrary/exerciseTop.vue
++++ b/src/views/caselibrary/exerciseTop.vue
+@@ -86,6 +86,8 @@
+     // 选中技术类型
+     onClick(category, Index) {
+       this.activeIndex = Index
++      this.active3Index = 0
++      this.searchParam.name = ''
+       if (category.name === '全部') {
+         this.searchParam.category = ''
+         getExerciseLabel().then(e => {
+@@ -94,7 +96,7 @@
+           this.labelList.unshift(labelName)
+         })
+       } else {
+-        this.searchParam.category = 'exercise_category_' + category.name.toLowerCase()
++        this.searchParam.category = category.code
+         this.category = this.searchParam.category
+         getExerciseLabel(this.category).then(e => {
+           this.labelList = e.data.data
+--- a/src/views/caselibrary/index.vue
++++ b/src/views/caselibrary/index.vue
+@@ -158,6 +158,7 @@
+         }
+       }
+       // if (params.pragramName !== '') {
++      this.form.page.current = 1
+       this.pragramName = params.pragramName
+       this.getList()
+     },
+--- a/src/views/studypath/components/pathTop.vue
++++ b/src/views/studypath/components/pathTop.vue
+@@ -7,21 +7,21 @@
+         </div>
+         </el-col> -->
+         <el-col :span="24" >
+-            <div class="c_title"><a href="#">Web 前端工程师</a></div>
++            <div class="c_title">编程与人工智能学习路径</div>
+             <div class="top">
+               <ul>
+             <li class="number">学习人数<span> {{this.joinCount}}</span> 人</li>
+             <li class="number">总课程<span> {{num}}</span></li>
+             <li class="number">已学课程<span> {{finishedCourse}}</span></li>
+-            <li class="number">预计学习<span> {{times}}</span> 小时</li>
++            <li class="number">学习阶段<span> {{stages}}</span> 个</li>
+             </ul>
+             </div>
+            <br>
+             <div class="c_info">
+-                <span> Web 前端学习路径中首先实践 HTML、CSS、JavaScript、CSS3、HTML5等基础知识，然后完成实现页面特效组件、网页游戏、Web应用等一系列项目，帮助你通过动手实践成长为合格的 Web 前端工程师。</span>
++                <span>先用 C 语言练习判断和循环，再用订单与分类样本核对统计结果，最后比较网络传播、路径搜索和强化学习中的决策过程。</span>
+             </div>
+             <div >
+-                  <el-button v-if="!check" type="success" @click="onjoin"  >加入路径</el-button><el-button v-else :disabled="check" type="warning">已加入</el-button><span style="color:#999;font-size:13px;">&nbsp;&nbsp;&nbsp;加入获得路径课程更新提醒</span>
++                  <el-button v-if="!check" type="success" @click="onjoin"  >加入路径</el-button><el-button v-else :disabled="check" type="warning">已加入</el-button><span style="color:#999;font-size:13px;">&nbsp;&nbsp;&nbsp;可按阶段打开课程，继续已有的实验</span>
+             </div>
+         </el-col>
+     </el-row>
+@@ -36,7 +36,7 @@
+  */
+ import { addJoinCoursePath, isJoin, joinCount } from '@/api/studypath/pathmanage'
+ export default {
+-  props: ['num', 'times', 'finishedCourse'],
++  props: ['num', 'stages', 'finishedCourse'],
+   data() {
+     return {
+       form: {
+@@ -73,6 +73,7 @@
+             message: '加入路径成功！'
+           })
+           this.check = true
++          joinCount().then(result => { this.joinCount = result.data.data })
+         }
+       })
+     }
+--- a/src/views/studypath/index.vue
++++ b/src/views/studypath/index.vue
+@@ -1,7 +1,7 @@
+ <template>
+   <div class="studypathBox">
+     <div class="header-container dk-box">
+-      <path-top :num="num" :finishedCourse="finishedCourse" :times="times"></path-top>
++      <path-top :num="num" :finishedCourse="finishedCourse" :stages="stages"></path-top>
+     </div>
+     <!-- <div > -->
+         <el-row class="body-container">
+@@ -46,7 +46,7 @@
+       },
+       num: 0, // 课程数
+       finishedCourse: 0,
+-      times: 0, // 学习时间
++      stages: 0, // 路径阶段
+       student: null, // 学生信息
+       activetab: 'first' // 选项卡初始值
+       //   echarts: echarts// Echarts对象
+@@ -62,11 +62,11 @@
+       if (nu) {
+         this.num = nu.detailLength
+         this.finishedCourse = nu.finishedLength
+-        this.times = nu.detailLength * 10
++        this.stages = nu.stages
+       } else {
+         this.num = 0
+         this.finishedCourse = 0
+-        this.times = 0
++        this.stages = 0
+       }
+     }
+   }
+--- a/src/views/studypath/components/pathDetail.vue
++++ b/src/views/studypath/components/pathDetail.vue
+@@ -1,7 +1,7 @@
+ <template>
+  <div class="detail" v-loading="loading">
+    <div  v-if="pathCategory.length>0 && details.length>0">
+-   <div   v-for="(item,index) in  pathCategory" :key="index">
++   <div   v-for="(item,index) in visibleStages" :key="index">
+     <div class="header" ><span class="line hidden-xs"></span>{{item.name}}<span class="line hidden-xs"></span></div>
+     <div class="detail-main">
+         <el-row :span="24" :gutter="40">
+@@ -32,8 +32,7 @@
+     </el-row>
+  </div>
+  </div>
+- <div style="text-align:center; margin-top:50px;">
+-    <el-button type="success"> 完成学习 </el-button></div>
++
+     </div>
+     <div  style="text-align:center;margin-bottom:12px;"  class='noneData' v-else>
+             暂无数据
+@@ -61,6 +60,13 @@
+       flag: 0
+     }
+   },
++  computed: {
++    visibleStages() {
++      return [...new Set(this.details.map(course => course.category))]
++        .map(code => this.pathCategory.find(stage => stage.code === code))
++        .filter(Boolean)
++    }
++  },
+   created() {
+     fetchItems(null, 'path_category').then(e => {
+       this.pathCategory = e.data.data
+@@ -85,6 +91,7 @@
+         // console.log(this.finished)
+         const param = {
+           finishedLength: this.finished,
++          stages: new Set(this.details.map(course => course.category)).size,
+           detailLength: this.details.length
+         }
+         this.$emit('headCallBack', param)
+--- a/src/views/caselibrary/components/resource.vue
++++ b/src/views/caselibrary/components/resource.vue
+@@ -30,7 +30,7 @@
+   },
+   methods: {
+     handleCopy(text, event) {
+-      clip(text, event)
++      clip(new URL(text, window.location.href).href, event)
+     },
+     clipboardSuccess() {
+       this.$message({
+@@ -46,7 +46,9 @@
+       if (filter(type)) {
+         return row.url
+       } else {
+-        return require('@/assets/images/files/file_' + type + '.png')
++        const icons = require.context('@/assets/images/files', false, /file_.*\.png$/)
++        const icon = './file_' + type + '.png'
++        return icons(icons.keys().includes(icon) ? icon : './file_txt.png')
+       }
+     }
+   }
+--- a/src/views/mycourse/components/assignment/submit/assignmentResource.vue
++++ b/src/views/mycourse/components/assignment/submit/assignmentResource.vue
+@@ -72,7 +72,9 @@
+       if (ItemUrl === 'jpeg' || ItemUrl === 'jpg' || ItemUrl === 'png') {
+         return item.url
+       } else {
+-        return require('@/assets/images/files/file_' + ItemUrl + '.png')
++        const icons = require.context('@/assets/images/files', false, /file_.*\.png$/)
++        const icon = './file_' + ItemUrl + '.png'
++        return icons(icons.keys().includes(icon) ? icon : './file_txt.png')
+       }
+     },
+     clipboardSuccess() {
+@@ -83,7 +85,7 @@
+       })
+     },
+     handleCopy(text, event) {
+-      clip(text, event)
++      clip(new URL(text, window.location.href).href, event)
+     },
+     // // 引入资源
+     // addResources(item) {
+--- a/src/views/personinfo/fileResource/index.vue
++++ b/src/views/personinfo/fileResource/index.vue
+@@ -75,7 +75,7 @@
+                         <span><img src="../../../assets/images/files/select.png"></span>
+                     </div>
+                     <div v-if="item.type === '1'" style="position:absolute;margin-left:31px;width:60px;height:50px;opacity:0">
+-                      <p @click="gotoNext(index)">123</p>
++                      <button type="button" :aria-label="'打开' + item.name" class="open-folder" @click="gotoNext(index)"></button>
+                     </div>
+                 </div>
+                 <div v-else-if="item.checked === true" class="course-box2">
+@@ -121,7 +121,6 @@
+ import {
+   downLoad,
+   reName, // 文件重命名
+-  fecthOne, // 获取单条数据
+   delBatchesDirectory,
+   getDirectoryWithFileList, // 获取文件夹列表
+   addDirectory, // 新建文件夹
+@@ -162,9 +161,7 @@
+       tableData1: [],
+       loading: false, // 加载
+       multipleSelection: [], // 获取复选框被选中的
+-      fileType: null,
+       type1Number: 0, // 选择文件夹的个数
+-      downLoadName: null, // 下载文件的文件名
+       downLoadType: [
+         { id: 'jpeg', type: 'image/jpeg' },
+         { id: 'jpg', type: 'image/jpg' },
+@@ -375,41 +372,22 @@
+         return
+       } else {
+         // const ids = this.multipleSelection.map(b => b.id)
+-        fecthOne(this.multipleSelection[0]).then(res => {
+-          const data = res.data.data
+-          for (let i = 0; i < this.downLoadType.length; i++) {
+-            if (this.downLoadType[i].id === data.type) {
+-              // 获取下载的文件类型
+-              this.fileType = this.downLoadType[i].type
+-            }
+-          }
+-          // 获取下载的文件名
+-          this.downLoadName = data.name + '.' + data.type
++        const file = this.tableData.find(item => item.id === this.multipleSelection[0])
++        if (!file || file.type === '1') {
++          this.$warnmsg('请选择文件下载')
++          return
++        }
++        downLoad(file.id).then(response => {
++          const url = URL.createObjectURL(new Blob([response.data], { type: 'application/octet-stream' }))
++          const link = document.createElement('a')
++          link.href = url
++          link.download = file.name + '.' + file.type
++          document.body.appendChild(link)
++          link.click()
++          link.remove()
++          setTimeout(() => URL.revokeObjectURL(url), 1000)
+         })
+-        setTimeout(() => {
+-          this.downloadFile(this.multipleSelection[0], this.downLoadName)
+-        }, 500)
+-      }
+-    },
+-    downloadFile(id, name) {
+-      downLoad(id).then(e => {
+-        const blob = new Blob([e.data], {
+-          type: this.fileType
+-        })
+-        const downloadUrl = window.URL.createObjectURL(blob)
+-        // 文件下载
+-        const link = document.createElement('a')
+-        link.href = downloadUrl
+-        link.setAttribute('download', name)
+-        document.body.appendChild(link)
+-        link.click()
+-        this.downloadUrl = ''
+-        this.downLoadName = null
+-        // const blobUrl = URL.createObjectURL(blob)
+-        // window.open(blobUrl)
+-        // window.location.href = blobUrl // 本窗口打开下载
+-        // window.open(blobUrl, '_blank')
+-      })
++      }
+     },
+     // 获取复选框被选中的数据
+     handleSelectionChange(val) {
+@@ -601,6 +579,7 @@
+   position: relative;
+   top: 7px;
+ }
++.open-folder { width: 100%; height: 100%; cursor: pointer; }
+ .contentName{
+   padding:5px 10px;
+   display: inline-block;

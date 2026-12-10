@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.assignment.mapper.AssignmentMapper">
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.assignment.entity.Assignment">
+        <id column="id" property="id" />
+        <result column="course_id" property="courseId" />
+        <result column="year" property="year" />
+        <result column="grade_id" property="gradeId" />
+        <result column="profession_id" property="professionId" />
+        <result column="profession_name" property="professionName" />
+        <result column="title" property="title" />
+        <result column="summary" property="summary" />
+        <result column="sort" property="sort" />
+        <result column="submit_number" property="submitNumber" />
+        <result column="no_score" property="noScore" />
+        <result column="group_id" property="groupId" />
+        <result column="team_category" property="teamCategory" />
+        <result column="creation_time" property="creationTime"/>
+    </resultMap>
+    <resultMap type="com.cube001.cubeboot.assignment.entity.Assignment" id="assignmentmapper" extends="BaseResultMap">
+        <association  property="course" javaType="com.cube001.cubeboot.course.entity.Course">
+            <result column="bc_name" property="name"></result>
+        </association >
+        <association property="grade" javaType="com.cube001.cubeboot.base.entity.Grade">
+            <result column="bg_name" property="name"></result>
+            <result column="bg_year" property="year"></result>
+        </association>
+        <association  property="courseGroup" javaType="com.cube001.cubeboot.course.entity.CourseGroup">
+            <result column="cg_name" property="name"></result>
+        </association >
+    </resultMap>
+
+    <resultMap id="studentAssignmentMap" type="com.cube001.cubeboot.service.assignment.dto.AssignmentDto" extends="BaseResultMap">
+        <association property="assignmentSubmitDto" javaType="com.cube001.cubeboot.service.assignment.dto.AssignmentSubmitDto">
+            <result column="b_id" property="id"></result>
+            <result column="student_id" property="studentId"></result>
+            <result column="whether_score" property="whetherScore"></result>
+            <result column="score" property="score"></result>
+            <result column="record_data" property="recordData"/>
+            <association property="trainingDto" javaType="com.cube001.cubeboot.service.training.dto.TrainingDto">
+                <result column="c_id" property="id"></result>
+                <result column="c_title" property="title"></result>
+                <association property="code" javaType="com.cube001.cubeboot.training.entity.Code">
+                    <result column="d_id" property="id"></result>
+                    <result column="js_library" property="jsLibrary"></result>
+                    <result column="css_library" property="cssLibrary"></result>
+                    <result column="html" property="html"></result>
+                    <result column="html_config" property="htmlConfig"></result>
+                    <result column="js" property="js"></result>
+                    <result column="js_config" property="jsConfig"></result>
+                    <result column="css" property="css"></result>
+                    <result column="css_config" property="cssConfig"></result>
+                </association>
+            </association>
+        </association>
+    </resultMap>
+    <resultMap id="searchStudentAssignmentPage" type="com.cube001.cubeboot.service.assignment.dto.AssignmentDto" extends="BaseResultMap">
+        <association property="assignmentSubmitDto" javaType="com.cube001.cubeboot.service.assignment.dto.AssignmentSubmitDto">
+            <result column="f_id" property="id"></result>
+            <result column="recommend" property="recommend"></result>
+            <result column="whether_score" property="whetherScore"></result>
+            <result column="score" property="score"></result>
+            <result column="record_data" property="recordData"/>
+        </association>
+        <association property="course" javaType="com.cube001.cubeboot.course.entity.Course">
+            <result column="b_name" property="name"></result>
+        </association>
+    </resultMap>
+
+    <select id="getAssignmentList" resultMap="assignmentmapper">
+        SELECT am.*,am.creation_time, bc.name as bc_name, p.name AS profession_name, cg.name AS cg_name
+        FROM
+        t_assignment am
+        LEFT JOIN t_base_course bc on bc.id=am.course_id
+        LEFT JOIN t_base_profession p ON p.id=am.profession_id AND p.is_deleted=0
+        left join t_course_group cg on cg.id=am.group_id
+        <if test="ew.sqlSegment != null">
+        <where>
+            ${ew.sqlSegment}
+        </where>
+
+        </if>
+    </select>
+    <update id="editeNoScore" >
+        UPDATE t_assignment set no_score=no_score-1 where id=#{id}
+    </update>
+    <!-- 提交作业人数和未评分加一 -->
+    <update id="addSubmitNumber">
+        update t_assignment set submit_number = submit_number+ 1, no_score=no_score+1 where id=#{assignmentId}
+    </update>
+    <!--获取当前用户该作业的提交详情-->
+    <select id="getStudentAssignment" resultMap="studentAssignmentMap">
+        SELECT
+            a.*, p.name AS profession_name,
+            b.id AS b_id,
+            b.student_id,
+            b.whether_score,
+            b.score,
+            b.record_data,
+            c.id AS c_id,
+            c.title AS c_title,
+            d.id AS d_id,
+            d.js_library,
+            d.css_library,
+            d.html,
+            d.html_config,
+            d.js,
+            d.js_config,
+            d.css,
+            d.css_config
+        FROM
+            ( SELECT * FROM t_assignment WHERE id = #{id} and is_deleted=0) a
+            LEFT JOIN t_base_profession p ON p.id=a.profession_id AND p.is_deleted=0
+            LEFT JOIN ( SELECT * FROM t_assignment_submit WHERE student_id = #{studentId} and is_deleted = 0) b ON a.id = b.assignment_id
+            LEFT JOIN t_training c ON b.training_id = c.id
+            LEFT JOIN t_code d ON c.code_id = d.id
+    </select>
+    <!--按学生当前专业和选课记录获取作业-->
+    <select id="searchGradPage" resultMap="searchStudentAssignmentPage">
+        SELECT
+            g.*,
+            f.id AS f_id,
+            f.score,
+            f.recommend,
+            f.whether_score
+        FROM
+        (
+        SELECT
+            a.*, b.name AS b_name, p.name AS profession_name
+        FROM t_base_student student
+        JOIN t_assignment a ON a.profession_id=student.profession_id AND a.team_category=1 AND a.is_deleted=0
+        JOIN t_base_profession p ON p.id=student.profession_id AND p.is_deleted=0
+        JOIN t_base_course b ON b.id=a.course_id AND b.is_deleted=0
+        WHERE student.id=#{studentId} AND student.is_deleted=0
+          AND EXISTS (SELECT 1 FROM t_course_join j WHERE j.student_id=student.id AND j.course_id=a.course_id AND j.is_deleted=0)
+        ) g
+        LEFT JOIN ( SELECT * FROM t_assignment_submit WHERE is_deleted = 0 AND student_id = #{studentId} ) f ON g.id = f.assignment_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="searchGroupPage" resultMap="searchStudentAssignmentPage">
+        SELECT
+			g.*,
+			f.id AS f_id,
+			f.score,
+			f.recommend,
+			f.whether_score
+        FROM
+        (
+    SELECT
+         a.*,b.NAME AS b_name
+    FROM
+        t_assignment a
+        LEFT JOIN t_base_course b ON a.course_id = b.id
+        LEFT JOIN ( SELECT * FROM t_course_join WHERE is_deleted = 0 AND student_id = #{studentId} ) c ON c.course_group_id = a.group_id
+        WHERE
+        c.id IS NOT NULL and a.is_deleted = 0
+        ) g
+        LEFT JOIN ( SELECT * FROM t_assignment_submit WHERE is_deleted = 0 AND student_id = #{studentId} ) f ON g.id = f.assignment_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.cube001.cubeboot.service.course.mapper.CoursePathMapper">
+    <resultMap id="BaseResultMap" type="com.cube001.cubeboot.course.entity.CoursePath">
+        <id column="id" jdbcType="BIGINT" property="id" />
+        <result column="category" jdbcType="VARCHAR" property="category" />
+        <result column="course_id" jdbcType="BIGINT" property="courseId" />
+        <result column="sort" jdbcType="INTEGER" property="sort" />
+    </resultMap>
+
+    <resultMap id="listMap" type="com.cube001.cubeboot.course.entity.CoursePath" extends="BaseResultMap">
+        <association property="course" javaType="com.cube001.cubeboot.course.entity.Course">
+            <result column="c_name" property="name"></result>
+            <result column="logo" property="logo"></result>
+            <result column="join_number" property="joinNumber"></result>
+            <result column="summary" property="summary"></result>
+        </association>
+    </resultMap>
+
+    <resultMap id="listMapWithExercise" type="com.cube001.cubeboot.course.entity.CoursePath" extends="BaseResultMap">
+        <association property="course" javaType="com.cube001.cubeboot.course.entity.Course">
+            <result column="c_name" property="name"></result>
+            <result column="logo" property="logo"></result>
+            <result column="join_number" property="joinNumber"></result>
+            <result column="summary" property="summary"></result>
+        </association>
+        <association property="exercise" javaType="com.cube001.cubeboot.course.entity.Exercise">
+            <result column="e_name" property="name"></result>
+        </association>
+        <collection property="exerciseJoinRecordList" ofType="com.cube001.cubeboot.course.entity.ExerciseJoinRecord">
+            <result column="student_id" property="studentId"></result>
+        </collection>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+    tp.id, tp.category, course_id,sort,tc.name as c_name,tc.logo,tc.join_number,tc.summary
+    </sql>
+
+    <select id="findAll" resultMap="listMap">
+        select <include refid="Base_Column_List" />
+        from t_course_path tp
+        LEFT JOIN t_base_course tc
+        on tp.course_id = tc.id
+        WHERE tp.is_deleted =0
+        order BY sort;
+    </select>
+
+    <select id="getAll" resultMap="listMap">
+        select <include refid="Base_Column_List"/>
+        from t_course_path tp
+        LEFT JOIN t_base_course tc
+        on tp.course_id = tc.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="selectWithCoursePage" resultMap="listMap">
+        select <include refid="Base_Column_List"/>
+        from t_course_path tp
+        LEFT JOIN t_base_course tc
+        on tp.course_id = tc.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="getJoinDetails" resultMap="listMapWithExercise">
+        select a.id,a.category,a.course_id,a.sort,tejr.student_id,tc.name as c_name,tc.logo,tc.join_number,tc.summary,te.name as e_name,tejr.minute
+        from t_course_path a
+        left join t_base_course tc on a.course_id = tc.id
+        left join t_exercise te on a.course_id = te.course_id
+        left join t_exercise_join tej on te.id = tej.exercise_id
+        left join t_exercise_join_record tejr on tej.id = tejr.exercise_join_id and tejr.student_id = #{studentId}
+        where tc.type = 0 and a.is_deleted = 0 order by a.sort
+    </select>
+
+    <select id="selectWithCourseName" resultMap="listMap">
+        select <include refid="Base_Column_List"/>
+        from t_course_path tp
+        LEFT JOIN t_base_course tc
+        on tp.course_id = tc.id
+        where tp.is_deleted = 0 and tc.is_deleted = 0
+    </select>
+
+</mapper>

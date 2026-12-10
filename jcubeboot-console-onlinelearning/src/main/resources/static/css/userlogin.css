@@ -1,0 +1,174 @@
+﻿
+body,h1,h2,h3,h4,h5,h6,dl,dt,dd,ul,ol,li,th,td,p,blockquote,pre,form,fieldset,legend,input,button,textarea,hr{margin:0;padding:0;}
+body{font:12px/1.5 Arial; color:#333;}
+select,input,button{vertical-align:middle;font-size:100%;}
+ul,ol{list-style:none;}
+fieldset,img{border:0;}
+em{font-style:normal;}
+.clearfix:after{content:"."; display: block; visibility: hidden; clear: both; height:0; font-size:0}
+.clearfix{*zoom:1}
+
+/* global */
+a{ color:#134ba0; text-decoration:none;}
+a:hover,.download-list a:hover,.footer .about a:hover,.header .about a:hover{ color:#c00; text-decoration:underline;}
+.login-index{ background:#fafafa;}
+.login-index .footer{position: fixed;left: 0;bottom: 0;width: 100%;}
+.wrapper{  margin:0 auto;}
+input:focus{ outline:none;}
+
+
+/* header */
+.header{ padding:20px 0;width:1100px;margin: 0px auto;}
+.logo{ float:left;}
+.header .about{ float:right; margin:0 -10px 0 0; padding:23px 0 0; color:#ccc;}
+.header .about a{ margin:0 10px; color:#666;}
+
+/* footer */
+/*.footer{ margin:50px 0 0; padding:12px 0 25px; border-top:1px solid #dcdcdc; background: #fff; position: fixed;bottom: 0;left: 0;width: 100%;}*/
+.footer{ margin:50px 0 0; padding:12px; border-top:1px solid #dcdcdc;}
+.footer .about{ float:left; margin:0 0 0 -10px; color:#ccc;}
+.footer .about a{ margin:0 10px; color:#666;}
+.copyright{ float:right; color:#666;}
+
+
+/* login-wrap*/
+.login-center{width: 1100px; margin: 0px auto;}
+.login-wrap{ margin:30px 0 0; border:1px solid #e6e6e6; background:#fff;
+    background: url(../images/loginbg.jpg);
+    height: 376px;
+}
+.login-wrap .ad-div{ float:left;}
+.login-wrap .ad-div img{ display:block;}
+.login-layer{ float:right; padding:0 85px 0 0;    width: 400px; margin-top: 50px;}
+.login-head{ position:relative; zoom:1; padding:20px 0 0;}
+.login-head h3{ height:28px; overflow:hidden; font:18px/28px "Microsoft YaHei", "\5FAE\8F6F\96C5\9ED1"; color:#fff;}
+.login-head .reg-now{ position:absolute; top:23px; right:0; font:12px/28px "Arial";}
+.login-content{ padding:20px 0 0; position:relative; zoom:1;}
+.form-item{ position:relative; margin:0 0 7px; padding:8px 5px; height:22px; border:1px solid #ccc;}
+.form-item .label{ position:absolute; top:8px; left:5px; font:14px/22px "Arial"; color:#aaa;}
+.form-item .text{ display:block; width:278px; height:22px; font:14px/22px "Arial"; border:0 none;}
+.form-item-wrong{ border:1px solid #f33;}
+.form-item .remove{ position:absolute; top:9px; right:6px; display:none; width:21px; height:21px; background-position:-157px -107px; cursor:pointer;}
+.form-other{ padding:0 0 17px; overflow:hidden; zoom:1;}
+.autologon{ float:left; color:#999;}
+.autologon input{ margin:0 8px 0 0; +margin:-1px 5px 0 -3px; _margin:-3px 5px 0 -4px;}
+.form-other a{ float:right;}
+.form-other a:hover{ color:#c00;}
+.login-layer-btn, .submit-loading{ display:block; margin:0 0 10px; width:290px; height:40px; font:bold 14px/40px "Arial"; color:#fff; text-align:center; border:0 none; background-position:0 0;}
+.login-layer-btn{ cursor:pointer;}
+.login-layer-btn:hover{ background-position:0 -41px;}
+.login-wrong-tips{ display:none; position:absolute; top:1px; left:0; padding:0 0 0 25px; width:263px; height:22px; font:12px/22px "Arial"; color:#f33; border:1px solid #f99; background-color:#fff2f2; background-position:-270px -89px;}
+.login-wrong-tips a{ margin:0 6px;}
+.case-tips{ display:none; position:absolute; top:26px; left:30px; padding:0 10px; border:1px solid #ffd24c; background:#fff5d6; font:12px/28px "Arial"; color:#666; -moz-border-radius:2px; -webkit-border-radius:2px; border-radius:2px;}
+.case-tips .ico{ position:absolute; top:-5px; left:10px; display:block; width:9px; height:5px; font:0/0 "Arial"; background-position:-212px -89px;}
+.username{ z-index:2; margin:0 0 10px;}
+.account-list{ position:absolute; top:38px; left:-1px; width:288px; border:1px solid #ccc; background:#fff;}
+.account-list li{ padding:0 6px; height:30px; font:12px/30px "Arial"; color:#333; cursor:pointer;}
+.account-list li:hover, .account-list .hover{ background:#ededed;}
+.login-foot{ margin:10px 0 0;}
+.login-foot span{ /*float:left;*/ font:12px/38px "Arial"; color:#666; padding:0 2px 0 0;}
+.login-foot .sina, .login-foot .qq, .login-foot .alipay, .login-foot .baidu{ float:left; margin:0 12px 0 0; width:38px; height:38px; text-indent:-9999em; overflow:hidden;}
+.login-foot .sina{ background-position:0 -82px;}
+.login-foot .qq{ background-position:-39px -82px;}
+.login-foot .alipay{ background-position:-78px -82px;}
+.login-foot .baidu{ background-position:-117px -82px;}
+.login-foot .sina:hover{ background-position:0 -121px;}
+.login-foot .qq:hover{ background-position:-39px -121px;}
+.login-foot .alipay:hover{ background-position:-78px -121px;}
+.login-foot .baidu:hover{ background-position:-117px -121px;}
+
+
+/*header*/
+.header{padding-top: 14px;} 
+.header .logo a { float:left; }
+.header .logo a:hover { color:#666; text-decoration:none; }
+.header .logo a img { float:left;}
+.header .logo p { float:left; margin:8px 0 0 8px; padding-left:10px; font:14px/44px simsun; color:#666; border-left:1px solid #e6e6e6; cursor:pointer; }
+
+/*login-wrap*/
+.login-wrap{margin-top: 26px;}
+
+/*register-bar*/
+.register-bar{float: right; padding: 21px 0 0; font-size: 14px; line-height: 22px; *width: 220px;}
+.register-bar a{float: right; height: 20px; padding: 3px 8px; color: #c00; font: normal 14px/14px "Microsoft YaHei", "\5FAE\8F6F\96C5\9ED1";}
+.register-bar a:hover{color: #fff; background-color: #cd1f1f; text-decoration: none;}
+
+/*login-head*/
+.login-head .otherLogin-bar{float: right; padding: 0 0 0 17px; background: url(https://login.zol.com/image/shop_login_bg.png) no-repeat -276px -137px; color: #333; line-height: 28px;}
+.login-head .mobileLogin-bar{background-position: -280px -113px;}
+.login-head .otherLogin-bar:hover{color: #c00;}
+
+/*form-item*/
+.login-content .focus{border-color: #c00;}
+
+/*mobileLogin-content*/
+.mobileLogin-content .phone-number{ margin:0 0 10px; z-index:2;}
+.mobileLogin-content .phone-number .text{ width:173px;}
+.mobileLogin-content .phone-number .btn,.captcha-loading{ position:absolute; top:0; right:0; width:109px; height:38px; font:12px/38px arial; background:#f8f8f8; border:0 none; border-left:1px solid #ccc; cursor:pointer;}
+.mobileLogin-content .phone-number .btn:hover{ background:#f2f2f2;}
+.mobileLogin-content .captcha-loading{ cursor:default; background:#f2f2f2; color:#999; text-align:center;}
+
+
+.tippopHover{background:#ededed;}
+
+.captcha-item{ overflow:hidden; zoom:1; margin:10px 0 7px; padding:0; height:40px; border:0 none;}
+.captcha-item .text{ float:left; width:168px;  padding: 8px 5px; height: 22px; border: 1px solid #ccc;}
+.captcha-item img{ float:right;}
+
+/* 2016-09-14 */
+.collaborate{width: 290px; text-align: center; margin-top: 15px;color: #666666;}
+.collaborate p {float: left;}
+.xian{float: left;height: 1px;background: #f0f0f0;width: 100px;margin-top: 7px;}
+.xian:first-child{margin-right:9px;}
+.xian:last-child{margin-left:9px;}
+.login-foot .weixin{float: left;margin: 0 12px 0 25px;width: 38px;height: 38px;text-indent: -9999em;overflow: hidden;background: url(http://icon.zol-img.com.cn/newshop/login/bgs2.png) 0 0 no-repeat;}
+.login-foot .weixin:hover{background: url(http://icon.zol-img.com.cn/newshop/login/bgs2.png) 0 -38px no-repeat;}
+.fast-login-list .weixin {background: url(http://icon.zol-img.com.cn/newshop/login/weixin.png) 0 0 no-repeat; background-size: 100%;}
+
+/*登录按钮*/
+#LoginButton{width:100%;}
+
+.login-foot .login-others {
+    text-align: center;
+    padding-top: 2px;
+    -webkit-transition: all .28s;
+    transition: all .28s;
+}
+.login-foot .login-others .other-logo:first-child {
+    margin-left: 0;
+}
+.login-foot .login-others .other-logo {
+    display: inline-block;
+    width: 81px;
+    margin: 0 19px;
+    text-align: center;
+    text-decoration:none;
+}
+.login-foot .login-others .other-logo.logo-qq i {
+    background-position: 0 0;
+}
+.login-foot .login-others .other-logo i {
+    width: 82px;
+    height: 82px;
+    display: block;
+    background: url(/img/login_v6.png) no-repeat;
+    /*margin-bottom: 20px;*/
+}
+.login-foot .login-others .other-logo span {
+    font-size: 14px;
+    color: #888;
+    clear:both;
+    text-decoration:none;
+}
+.login-foot .login-others .other-logo.logo-wechat i {
+    background-position: -168px 0;
+}
+.login-foot .login-others .other-logo i {
+    width: 82px;
+    height: 82px;
+    display: block;
+    background: url(/img/login_v6.png) no-repeat;
+    /*margin-bottom: 20px;*/
+}
+.login-foot .login-others .other-logo.logo-wechat:hover i{background-position:-168px -84px}
+.login-foot .login-others .other-logo.logo-qq:hover i{background-position:0 -84px}
