@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+target/
+.env
+*.env
+!*.example
+*.pid
+*.log
+*.rej
+__pycache__/
+runtime/data/runtime/
+local-runtime/
+课程运行组件.zip
+初始账号.txt
+
+runtime/.local/

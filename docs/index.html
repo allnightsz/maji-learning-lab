@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122d50"><title>码迹 · 质检告警阈值实验</title><link rel="stylesheet" href="./style.css"><script src="./studio.js" defer></script></head>
+<body>
+<header><div class="wrap head"><a class="brand" href="#lab"><strong>码迹</strong><span>编程实训</span></a><nav aria-label="页面导航"><a href="#lab">实验台</a><a href="#samples">样品</a><a href="#history">记录</a><a class="local-only" hidden href="/?appid=123#/login">学生端</a><a class="local-only" hidden href="/manager/?appid=123#/login">教师与管理端</a></nav></div></header>
+<main class="wrap">
+<section class="intro" id="lab"><p class="context">人工智能基础与应用 <span>/</span> 分类模型评价</p><h1>质检告警阈值实验</h1><p>同一批样品，告警线划在哪里？调整阈值，对照人工复核结果，观察误报与漏报怎样变化。</p></section>
+<div class="bench">
+<section class="plot"><div class="plothead"><div><p class="eyebrow">模型输出</p><h2>样品分数分布</h2></div><div class="legend"><span><i class="circle"></i>正常</span><span><i class="diamond"></i>异常</span></div></div><svg id="chart" viewBox="0 0 600 211" role="img" aria-label="样品分数与告警阈值"></svg><p class="axis-note">越靠右，模型判断样品异常的分数越高。</p></section>
+<section class="control"><h2>设定告警阈值</h2><p class="muted">分数达到或超过阈值时发出告警。</p><div class="value"><label for="threshold">当前阈值</label><output for="threshold" id="value">0.50</output></div><input id="threshold" type="range" min="0" max="100" step="1" value="50" aria-label="告警阈值"><div class="ends"><span>0.00</span><span>1.00</span></div><div class="presets"><button data-preset="50">设为 0.50</button><button data-preset="70">设为 0.70</button></div><label for="note">观察笔记 <small>选填</small></label><input id="note" placeholder="比如，哪件样品刚好越过告警线？" maxlength="160"><button class="primary" id="save">记录本次运行</button><span class="sr" id="status" role="status"></span></section>
+</div>
+<div class="results" id="metrics" aria-live="polite"></div>
+<div class="details">
+<section id="samples"><h2>逐件核对</h2><p class="muted">将模型判断与人工标签放在一起核对。</p><table><thead><tr><th>样品</th><th>分数</th><th>人工复核</th><th>结果</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section id="history"><div class="historyhead"><h2>实验记录</h2><button class="link" id="export" disabled>导出 CSV</button></div><p class="muted" id="historyHelp">记录保存在当前浏览器，可点选记录回看阈值。</p><p id="comparison" class="compare"></p><ol id="runs"></ol></section>
+</div>
+</main><footer class="wrap"><span>码迹 · 编程学习过程反馈</span><a href="https://github.com/allnightsz/maji-learning-lab">查看项目源码 ↗</a></footer>
+</body></html>
