@@ -94,6 +94,8 @@ function filterRows(fn){
   refresh();
 }
 
+const activities=createActivities({labs,courses,course,lab,records,task,tasks,graded,majors,person,persist,
+  icon,icons,esc,clock,arrow,panel,badge,heading,back,empty,showDialog,toast,courseOptions,get state(){return state;},refresh:route});
 function studentHome(){
   const featured=tasks().filter(t=>!mine(t.id)).slice(0,3);
   const feedback=state.submissions.filter(f=>f.student===me&&f.score!==null).sort((a,b)=>(b.marked||0)-(a.marked||0))[0];
@@ -104,14 +106,16 @@ function studentHome(){
     <div class="actions"><a href="#lab" class="action">${icon('play',17)}进入实验台</a><a href="#student/work/21" class="action light">实验报告 ${icon('arrow',16)}</a></div></div>
     <img src="lab.svg" alt="" width="540" height="280">
   </section>
-  <div class="columns">
+  ${activities.news()}
+  ${activities.showcase()}
+  <div class="columns studentCourses">
   ${panel('book','我的课程',courses.map((c,i)=>listLink('student/course/'+i,c.name,
     state.staff[i]+'　·　'+related(i).length+' 个实验　·　'+tasks().filter(t=>t.course===i).length+' 份作业',
     `<span class="level">${c.stage}</span>`,courseMark(i))).join(''),arrow('student/courses','课程库'))}
   <div class="stack">
     ${panel('file','待交作业',featured.map(t=>listLink('student/work/'+t.id,t.title,course(t.course),status(null))).join('')||empty('作业已全部提交。'),arrow('student/works'))}
     ${feedback?panel('note','最新批改',`<a class="comment" href="#student/work/${feedback.task}"><strong>${esc(task(feedback.task).title)}</strong>${status(feedback)}<p>${esc(feedback.feedback)}</p></a>`):''}
-  </div></div>`;
+  </div></div>${activities.studentExtra()}`;
 }
 function library(){
   return heading('课程库','从课程进入实验，修改输入或示例代码，核对每次运行的结果。')+
@@ -153,7 +157,7 @@ function studyAdvice(){
 function progress(){
   const rows=records(), done=new Set(rows.map(r=>r.id));
   const items=state.submissions.filter(f=>f.student===me);
-  return heading('学习记录','回看实验笔记、代码改动和老师的批改意见。',arrow('history','阈值记录与导出'))+
+  return heading('学习记录','回看实验笔记、代码改动和老师的批改意见。',arrow('history','阈值记录与导出'))+activities.studySummary()+
     `<div class="columns">${panel('clock','实验记录',rows.map(r=>listLink(r.id===21?'history':'student/lab/'+r.id,lab(r.id).title+' · '+clock(r.at),r.note)).join('')||empty('完成一次实验并保存记录后，这里就会显示实验笔记。<a href="#lab">进入实验台 →</a>'))}
     <div class="stack">${studyAdvice()}${panel('chart','已记录的实验',courses.map((c,i)=>bar(c.name,related(i).filter(l=>done.has(l.id)).length,related(i).length)).join(''))}
     ${panel('note','作业反馈',items.map(f=>listLink('student/work/'+f.task,task(f.task).title,f.feedback||'已提交，等待老师批改。',status(f))).join(''))}</div></div>`;
@@ -283,7 +287,7 @@ function teacherHome(){
     `<div class="columns">
     ${panel('note','待批改',pending().slice(0,6).map(submissionRow).join('')||empty('所有提交都已批改。'),arrow('teacher/reviews','全部提交'))}
     ${panel('chart','批改进度',courses.map((c,i)=>bar(c.name,byCourse(graded(),i).length,byCourse(state.submissions,i).length,'teacher/reviews/course'+i)).join(''),'<small>已批改 / 收到提交</small>')}
-    </div>`;
+    </div>`+activities.teacherExtra();
 }
 function createTask(){
   screen.innerHTML=back('teacher/tasks','作业管理')+heading('布置作业','发布后，学生端的待交作业列表会同步更新。')+
@@ -339,7 +343,7 @@ function adminHome(){
     `<div class="columns">
     ${panel('book','课程与任课教师',courses.map((c,i)=>listLink('admin/courses/'+i,c.name,related(i).length+' 个实验 · '+tasks().filter(t=>t.course===i).length+' 份作业',badge(state.staff[i]),courseMark(i))).join(''),arrow('admin/courses','调整任课'))}
     <div class="stack">${panel('users','学生专业分布',majors.map((m,i)=>bar(m,state.members.filter(v=>v===i).length,state.members.length,'admin/members/'+i)).join(''),arrow('admin/members','学生管理'))}
-    ${panel('chart','教学数据',listLink('teacher/tasks','作业题目',tasks().length+' 份作业，分布在 5 门课中')+listLink('teacher/reviews','作业批改','已批改 '+graded().length+' 份，待批改 '+pending().length+' 份'))}</div></div>`;
+    ${panel('chart','教学数据',listLink('teacher/tasks','作业题目',tasks().length+' 份作业，分布在 5 门课中')+listLink('teacher/reviews','作业批改','已批改 '+graded().length+' 份，待批改 '+pending().length+' 份'))}</div></div>`+activities.adminExtra();
 }
 function manageCourses(i){
   if(i!==undefined&&courses[i]){
@@ -392,18 +396,19 @@ on('help','click',()=>{
     <ol><li>在<a href="#lab">学生端</a>记录两次阈值，写报告并提交。</li>
     <li>切换到<a href="#teacher">教师端</a>，打开“体验学生”的提交并批改。</li>
     <li>回到<a href="#student/works">我的作业</a>看评语，或去<a href="#admin">管理端</a>调整专业和任课教师。</li></ol>
+    <p>学生首页还能体验三个交互作品、完成随堂挑战和收藏实验。在教师端发布公告、回复讨论后，可切回学生端核对。管理端可以置顶或隐藏讨论。</p>
     <p>公开体验不连接课堂数据库，不会向老师发送作业。真实账号、跨设备同步和 AI 伴学需使用完整课堂系统。</p>
     <button id="reset">恢复示例数据</button></div>`);
   on('reset','click',()=>{
-    if(!confirm('将重置本浏览器的示例名册、任课、作业、批改和课程笔记。原阈值实验记录会保留。继续吗？'))return;
+    if(!confirm('将重置当前浏览器的课堂数据，包括作业、批改、任课、名册、实验笔记、收藏、答题、公告与讨论。原阈值实验记录会保留。继续吗？'))return;
     state=initial();persist('示例数据已恢复。');modal.close();location.hash='student';route();
   });
 });
 
 const tabs={
-  student:[['','学习中心'],['courses','课程库'],['works','我的作业'],['records','学习记录']],
-  teacher:[['','教学概览'],['tasks','作业管理'],['reviews','提交批改']],
-  admin:[['','管理概览'],['courses','课程管理'],['members','学生管理']]
+  student:[['','学习中心'],['courses','课程库'],['explore','实验库'],['works','我的作业'],['records','学习记录'],['challenge','随堂挑战'],['gallery','作品展览'],['forum','学习社区']],
+  teacher:[['','教学概览'],['tasks','作业管理'],['reviews','提交批改'],['forum','学习社区']],
+  admin:[['','管理概览'],['courses','课程管理'],['members','学生管理'],['forum','讨论管理']]
 };
 document.querySelectorAll('[data-role]').forEach(a=>a.insertAdjacentHTML('afterbegin',icon(a.dataset.role,20)));
 $('help').insertAdjacentHTML('afterbegin',icon('info',16));
@@ -413,7 +418,7 @@ function route(){
   const [root,section,arg]=location.hash.slice(1).split('/');
   const bench=['lab','history','samples'].includes(root);
   const role=['teacher','admin'].includes(root)?root:'student';
-  const active=bench?'courses':({course:'courses',lab:'courses',work:'works',grade:'reviews',task:'tasks',new:'tasks'})[section]||section||'';
+  const active=bench?'courses':({course:'courses',lab:'courses',work:'works',grade:'reviews',task:'tasks',new:'tasks',topic:'forum'})[section]||section||'';
   document.querySelectorAll('[data-role]').forEach(a=>{
     if(a.dataset.role===role)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
@@ -422,6 +427,8 @@ function route(){
   const id=arg!==undefined && /^\d+$/.test(arg)?Number(arg):undefined;
   const put=view=>{screen.innerHTML=view;};
   if(bench){if(!memoryOnly)runs=readHistory();displayHistory();render();}
+  else if(section==='forum')put(activities.community(role));
+  else if(section==='topic')put(activities.thread(role,id));
   else if(role==='teacher'){
     const item=state.submissions.find(f=>f.id===id);
     if(section==='reviews')reviews(arg);
@@ -435,7 +442,10 @@ function route(){
     else if(section==='courses')manageCourses(id);
     else put(adminHome());
   }else{
-    if(section==='courses')put(library());
+    if(section==='explore')put(activities.catalog(false));
+    else if(section==='challenge')put(activities.practice());
+    else if(section==='gallery')put(activities.galleryPage());
+    else if(section==='courses')put(library());
     else if(section==='course'&&courses[id])put(coursePage(id));
     else if(section==='lab'&&lab(id)&&id!==21)experiment(lab(id));
     else if(section==='works')assignmentList(false);
@@ -443,14 +453,14 @@ function route(){
     else if(section==='records')put(progress());
     else put(studentHome());
   }
-  document.title='码迹 · '+document.querySelector('[data-role][aria-current]').textContent+' · '+(bench?'质检告警阈值实验':screen.querySelector('h1')?.textContent||'学习中心');
+  document.title='码迹 · '+document.querySelector('[data-role][aria-current]').textContent+' · '+(bench?'质检告警阈值实验':(screen.querySelector('.hero')?'学习中心':screen.querySelector('h1,h2')?.textContent)||'学习中心');
   if(bench&&root!=='lab')$(root).scrollIntoView();else window.scrollTo(0,0);
 }
 on('save','click',()=>toast(memoryOnly?'浏览器限制存储，请及时导出记录。':'已保存阈值 '+fixed(Number($('threshold').value))+' 的实验记录。'));
 window.addEventListener('hashchange',route);
 window.addEventListener('storage',e=>{
   if(e.key===stateKey&&!volatile){
-    if(screen.querySelector('#answerForm, #newTask, #mark, #change')||modal.open){
+    if(screen.querySelector('#answerForm, #newTask, #mark, #change, #reply')||modal.open){
       document.querySelectorAll('#main form button, #main form textarea, #modal form button').forEach(el=>el.disabled=true);
       toast('另一标签页已更新数据。为避免覆盖，请刷新页面后继续。');return;
     }
