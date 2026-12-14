@@ -91,5 +91,5 @@ $('export').addEventListener('click',()=>{
   const data=[['时间','阈值',...labels,'观察笔记'],...runs.map(r=>[r.at,fixed(r.t),...counts(r.t),r.note])].map(r=>r.map(csvCell).join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='码迹-阈值实验记录.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 });
-if(['127.0.0.1','localhost'].includes(location.hostname) && location.port==='8002' && location.pathname.startsWith('/start/'))document.querySelectorAll('.local-only').forEach(a=>a.hidden=false);
+if(['127.0.0.1','localhost'].includes(location.hostname) && location.port==='8002' && location.pathname.startsWith('/start/'))$('classroom').hidden=false;
 displayHistory();render();
